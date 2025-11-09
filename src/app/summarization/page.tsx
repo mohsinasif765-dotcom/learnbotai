@@ -1,6 +1,6 @@
 'use client'
 
-import { useSearchParams } from 'next/navigation'
+import { useSearchParams, useRouter } from 'next/navigation'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { useEffect, useState, useRef } from 'react'
 import { FileText, Lightbulb, Download, Loader2 } from 'lucide-react'
@@ -9,6 +9,8 @@ import jsPDF from 'jspdf'
 import html2canvas from 'html2canvas'
 import { Icons } from '@/components/icons'
 import { createRoot } from 'react-dom/client'
+import { Summary } from '@/lib/types'
+import { useLocalStorage } from '@/hooks/use-local-storage'
 
 type SummaryData = {
   title: string;
@@ -52,25 +54,49 @@ const PDFDocument = ({ data }: { data: SummaryData }) => (
 
 
 export default function SummarizationPage() {
+  const router = useRouter();
   const searchParams = useSearchParams()
-  const [data, setData] = useState<SummaryData | null>(null);
+  const [data, setData] = useState<Summary | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isExporting, setIsExporting] = useState(false);
+  const [summaries, setSummaries] = useLocalStorage<Summary[]>('summaries', []);
 
   useEffect(() => {
+    const id = searchParams.get('id');
     const encodedData = searchParams.get('data');
+
+    if (id) {
+      const foundSummary = summaries.find(s => s.id === id);
+      if (foundSummary) {
+        setData(foundSummary);
+      } else {
+        setError("Could not find the requested summary.");
+      }
+      return;
+    }
+
     if (encodedData) {
       try {
         const decoded = JSON.parse(atob(encodedData));
-        setData(decoded);
+        const newSummary: Summary = {
+          id: crypto.randomUUID(),
+          createdAt: new Date().toISOString(),
+          ...decoded
+        };
+        setSummaries(prev => [...prev, newSummary]);
+        setData(newSummary);
+        // Redirect to a clean URL with the ID
+        router.replace(`/summarization?id=${newSummary.id}`);
       } catch (e) {
         console.error("Failed to parse summary data", e);
         setError("Could not load the generated summary. The data appears to be corrupted.");
       }
     } else {
+      if (summaries.length === 0) {
         setError("No summary data was found. Please generate a summary first.");
+      }
     }
-  }, [searchParams]);
+  }, [searchParams, summaries, setSummaries, router]);
 
   const handleExport = async () => {
     if (!data) return;
@@ -84,7 +110,6 @@ export default function SummarizationPage() {
     const root = createRoot(pdfContainer);
     root.render(<PDFDocument data={data} />);
   
-    // Give react time to render the component
     await new Promise(resolve => setTimeout(resolve, 500));
   
     const pdfContentElement = pdfContainer.querySelector('#pdf-content') as HTMLElement;

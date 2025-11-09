@@ -13,10 +13,9 @@ import { UserMenu } from '@/components/user-menu';
 
 const navItems = [
   { href: '/', label: 'Home', icon: Home, protected: false },
-  { href: '/quizzes', label: 'Quizzes', icon: LayoutGrid, protected: true },
+  { href: '/library', label: 'Library', icon: LayoutGrid, protected: true },
   { href: '/performance', label: 'Performance', icon: Trophy, protected: true },
-  { href: '/ai-generator', label: 'Upload', icon: Upload, protected: true },
-  { href: '/summarization', label: 'Summary', icon: FileText, protected: true },
+  { href: '/ai-generator', label: 'Create', icon: Upload, protected: true },
 ];
 
 
@@ -49,7 +48,7 @@ const BottomNavItem = ({
   label: string
 }) => {
   const pathname = usePathname()
-  const isActive = pathname === href || (href === '/ai-generator' && pathname.startsWith('/summarization'))
+  const isActive = pathname === href || (href === '/library' && pathname.startsWith('/library')) || (href === '/ai-generator' && (pathname.startsWith('/summarization') || pathname.startsWith('/generate-quiz') || pathname.startsWith('/generate-flashcards')))
   return (
     <Link href={href} className="flex flex-col items-center gap-1 flex-1">
       <div
@@ -77,7 +76,6 @@ function BottomNav() {
 
     const filteredNavItems = navItems.filter(item => {
         if (item.protected) {
-          if (item.href === '/summarization') return false // Hide summary from main nav
           return !isUserLoading && user;
         }
         return true;
@@ -110,7 +108,7 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
       router.replace('/'); // Redirect logged-in users from auth pages
     }
 
-    if (!user && !isAuthPage && navItems.find(item => item.href === pathname)?.protected) {
+    if (!user && !isAuthPage && navItems.find(item => item.href === pathname || pathname.startsWith(item.href + '/'))?.protected) {
       router.replace('/login'); // Redirect non-logged-in users from protected pages
     }
   }, [user, isUserLoading, pathname, router]);

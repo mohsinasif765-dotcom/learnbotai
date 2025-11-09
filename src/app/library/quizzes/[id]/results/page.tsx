@@ -45,13 +45,13 @@ export default function ResultsPage() {
         </CardContent>
         <CardFooter className="flex flex-col sm:flex-row gap-4 justify-center">
           <Button asChild size="lg">
-            <Link href={`/quizzes/${quizId}`}>
+            <Link href={`/library/quizzes/${quizId}`}>
               <RotateCw className="mr-2 h-4 w-4" />
               Retake Quiz
             </Link>
           </Button>
           <Button asChild variant="outline" size="lg">
-            <Link href="/quizzes">
+            <Link href="/library">
               <LayoutGrid className="mr-2 h-4 w-4" />
               All Quizzes
             </Link>

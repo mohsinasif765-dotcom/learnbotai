@@ -95,7 +95,7 @@ export default function ExportQuizPage() {
         if (foundQuiz) {
             setQuiz(foundQuiz);
         } else if (quizzes.length > 0) {
-            router.push('/quizzes');
+            router.push('/library');
         }
     }, [quizId, quizzes, router]);
 
@@ -250,7 +250,7 @@ export default function ExportQuizPage() {
             </Card>
             <div className="text-center mt-6">
                 <Button variant="ghost" asChild>
-                    <Link href={`/quizzes/${quizId}/details`}>
+                    <Link href={`/library/quizzes/${quizId}/details`}>
                         <ArrowLeft className="h-4 w-4 mr-2" /> Back to Quiz Details
                     </Link>
                 </Button>

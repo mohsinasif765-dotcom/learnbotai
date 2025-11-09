@@ -32,3 +32,11 @@ export type FlashcardSet = {
   title: string;
   flashcards: Flashcard[];
 };
+
+export type Summary = {
+  id: string;
+  title: string;
+  summary: string;
+  keyPoints: string[];
+  createdAt: string;
+};

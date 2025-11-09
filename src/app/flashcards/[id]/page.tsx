@@ -95,7 +95,7 @@ export default function FlashcardSetPage() {
     if (foundSet) {
       setFlashcardSet(foundSet);
     } else if (flashcardSets.length > 0) {
-      router.push('/'); // Redirect if sets are loaded but this one isn't found
+      router.push('/library'); // Redirect if sets are loaded but this one isn't found
     }
   }, [setId, flashcardSets, router]);
 
@@ -259,7 +259,7 @@ export default function FlashcardSetPage() {
               Shuffle Cards
             </Button>
             <Button variant="ghost" asChild>
-                <Link href="/quizzes">
+                <Link href="/library">
                     <Home className="h-4 w-4 mr-2" /> Back to Library
                 </Link>
             </Button>

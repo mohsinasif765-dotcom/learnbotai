@@ -32,7 +32,7 @@ export default function QuizPage() {
       setQuiz(foundQuiz)
     } else if(quizzes.length > 0) {
         // Only redirect if quizzes are loaded and this one is not found
-        router.push('/quizzes')
+        router.push('/library')
     }
   }, [quizId, quizzes, router])
 
@@ -68,7 +68,7 @@ export default function QuizPage() {
           completedAt: new Date().toISOString(),
         }
         setPerformanceHistory((prev) => [...prev, newRecord])
-        router.push(`/quizzes/${quizId}/results?score=${finalScore}&total=${totalQuestions}`)
+        router.push(`/library/quizzes/${quizId}/results?score=${finalScore}&total=${totalQuestions}`)
       }
     }, 1500)
   }

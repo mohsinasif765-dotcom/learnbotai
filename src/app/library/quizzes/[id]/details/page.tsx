@@ -28,7 +28,7 @@ export default function QuizDetailsPage() {
     if (foundQuiz) {
       setQuiz(foundQuiz)
     } else if (quizzes.length > 0) {
-      router.push('/quizzes')
+      router.push('/library')
     }
   }, [quizId, quizzes, router])
 
@@ -45,7 +45,7 @@ export default function QuizDetailsPage() {
     <div className="container mx-auto max-w-2xl py-8 md:py-12">
       <div className='mb-6'>
         <Button variant="ghost" asChild>
-            <Link href="/quizzes">
+            <Link href="/library">
                 <ArrowLeft className="h-4 w-4 mr-2" />
                 Back to Library
             </Link>
@@ -61,14 +61,14 @@ export default function QuizDetailsPage() {
         </CardHeader>
         <CardContent className="space-y-4 pt-6">
           <Button size="lg" className="w-full" asChild>
-            <Link href={`/quizzes/${quiz.id}`}>
+            <Link href={`/library/quizzes/${quiz.id}`}>
               <Play className="mr-2 h-5 w-5" />
               Start Online Test
             </Link>
           </Button>
 
           <Button size="lg" variant="secondary" className="w-full" asChild>
-            <Link href={`/quizzes/${quiz.id}/export`}>
+            <Link href={`/library/quizzes/${quiz.id}/export`}>
                 <Edit className="mr-2 h-5 w-5" />
                 Customize & Export PDF
             </Link>
