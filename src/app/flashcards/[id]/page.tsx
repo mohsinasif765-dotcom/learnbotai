@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useLocalStorage } from '@/hooks/use-local-storage';
 import { FlashcardSet, Flashcard } from '@/lib/types';
@@ -14,29 +14,30 @@ import {
   CarouselPrevious,
   type CarouselApi,
 } from '@/components/ui/carousel';
-import { Loader2, ArrowLeft, ArrowRight, Home } from 'lucide-react';
+import { Loader2, ArrowLeft, ArrowRight, Home, RefreshCw } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
 import { useToast } from '@/hooks/use-toast';
 
 const FlashcardCard = ({ flashcard, isFlipped, onClick }: { flashcard: Flashcard; isFlipped: boolean; onClick: () => void }) => {
   return (
-    <div className="perspective-1000 h-full w-full">
+    <div className="group h-full w-full [perspective:1200px]" onClick={onClick}>
       <div
         className={cn(
-          "relative h-full w-full transform-style-3d transition-transform duration-700",
-          isFlipped ? 'rotate-y-180' : ''
+          "relative h-full w-full cursor-pointer rounded-lg shadow-xl transition-transform duration-700 [transform-style:preserve-3d]",
+          isFlipped ? '[transform:rotateY(180deg)]' : ''
         )}
-        onClick={onClick}
       >
-        <div className="absolute h-full w-full backface-hidden">
-          <Card className="flex h-full items-center justify-center p-6">
-            <p className="text-xl md:text-2xl text-center">{flashcard.front}</p>
+        {/* Front of the card */}
+        <div className="absolute h-full w-full overflow-hidden rounded-lg border bg-card text-card-foreground [backface-visibility:hidden]">
+          <Card className="flex h-full items-center justify-center p-6 text-center">
+            <p className="text-xl font-medium md:text-2xl">{flashcard.front}</p>
           </Card>
         </div>
-        <div className="absolute h-full w-full backface-hidden rotate-y-180">
-          <Card className="flex h-full items-center justify-center p-6 bg-primary text-primary-foreground">
-            <p className="text-xl md:text-2xl text-center">{flashcard.back}</p>
+        {/* Back of the card */}
+        <div className="absolute h-full w-full overflow-hidden rounded-lg border bg-primary text-primary-foreground [backface-visibility:hidden] [transform:rotateY(180deg)]">
+          <Card className="flex h-full items-center justify-center bg-primary p-6 text-center text-primary-foreground">
+            <p className="text-xl md:text-2xl">{flashcard.back}</p>
           </Card>
         </div>
       </div>
@@ -53,22 +54,16 @@ export default function FlashcardSetPage() {
   const [flashcardSets] = useLocalStorage<FlashcardSet[]>('flashcardSets', []);
   const [flashcardSet, setFlashcardSet] = useState<FlashcardSet | null>(null);
   
-  const [flippedStates, setFlippedStates] = useState<Record<string, boolean>>({});
+  const [flippedCardId, setFlippedCardId] = useState<string | null>(null);
   const [api, setApi] = useState<CarouselApi>()
   const [current, setCurrent] = useState(0)
   const [count, setCount] = useState(0)
   const { toast } = useToast()
 
-
   useEffect(() => {
     const foundSet = flashcardSets.find((s) => s.id === setId);
     if (foundSet) {
       setFlashcardSet(foundSet);
-      const initialFlipped: Record<string, boolean> = {};
-      foundSet.flashcards.forEach(card => {
-        initialFlipped[card.id] = false;
-      });
-      setFlippedStates(initialFlipped);
     } else if (flashcardSets.length > 0) {
       router.push('/'); // Redirect if sets are loaded but this one isn't found
     }
@@ -80,27 +75,30 @@ export default function FlashcardSetPage() {
     }
     setCount(api.scrollSnapList().length)
     setCurrent(api.selectedScrollSnap() + 1)
-    api.on("select", () => {
+
+    const handleSelect = () => {
       setCurrent(api.selectedScrollSnap() + 1)
-    })
+      setFlippedCardId(null) // Reset flip state on card change
+    }
+
+    api.on("select", handleSelect)
+    
+    return () => {
+        api.off("select", handleSelect)
+    }
   }, [api])
 
 
-  const handleFlip = (cardId: string) => {
-    setFlippedStates(prev => ({ ...prev, [cardId]: !prev[cardId] }));
-  };
+  const handleFlip = useCallback((cardId: string) => {
+    setFlippedCardId(prevId => (prevId === cardId ? null : cardId));
+  }, []);
 
   const handleShuffle = () => {
     if (flashcardSet) {
         const shuffled = [...flashcardSet.flashcards].sort(() => Math.random() - 0.5);
         setFlashcardSet({ ...flashcardSet, flashcards: shuffled });
-        // Reset flip states
-        const initialFlipped: Record<string, boolean> = {};
-        shuffled.forEach(card => {
-            initialFlipped[card.id] = false;
-        });
-        setFlippedStates(initialFlipped);
-        api?.scrollTo(0);
+        setFlippedCardId(null);
+        api?.scrollTo(0, true); // Use instant scroll for shuffle
         toast({ title: 'Shuffled!', description: 'The flashcard order has been randomized.' });
     }
   };
@@ -115,7 +113,7 @@ export default function FlashcardSetPage() {
   }
 
   return (
-    <div className="container mx-auto max-w-3xl py-8 md:py-12 flex flex-col items-center justify-center min-h-screen">
+    <div className="container mx-auto max-w-3xl py-8 md:py-12 flex flex-col items-center justify-center min-h-[calc(100vh-theme(spacing.14))]">
       <div className="w-full space-y-8">
         <div className="text-center">
             <h1 className="text-3xl font-bold tracking-tight sm:text-4xl font-headline">{flashcardSet.title}</h1>
@@ -128,7 +126,7 @@ export default function FlashcardSetPage() {
               <CarouselItem key={flashcard.id}>
                 <FlashcardCard
                   flashcard={flashcard}
-                  isFlipped={!!flippedStates[flashcard.id]}
+                  isFlipped={flippedCardId === flashcard.id}
                   onClick={() => handleFlip(flashcard.id)}
                 />
               </CarouselItem>
@@ -153,10 +151,13 @@ export default function FlashcardSetPage() {
         </div>
 
         <div className="flex justify-center gap-4 border-t pt-6">
-            <Button onClick={handleShuffle}>Shuffle Cards</Button>
+            <Button onClick={handleShuffle}>
+              <RefreshCw className="mr-2 h-4 w-4"/>
+              Shuffle Cards
+            </Button>
             <Button variant="ghost" asChild>
-                <Link href="/">
-                    <Home className="h-4 w-4 mr-2" /> Back to Home
+                <Link href="/quizzes">
+                    <Home className="h-4 w-4 mr-2" /> Back to Quizzes
                 </Link>
             </Button>
         </div>
