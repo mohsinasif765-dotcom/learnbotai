@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import jsPDF from 'jspdf'
 import html2canvas from 'html2canvas'
 import { Icons } from '@/components/icons'
+import { createRoot } from 'react-dom/client'
 
 type SummaryData = {
   title: string;
@@ -55,8 +56,6 @@ export default function SummarizationPage() {
   const [data, setData] = useState<SummaryData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isExporting, setIsExporting] = useState(false);
-  const pdfRef = useRef<HTMLDivElement>(null);
-
 
   useEffect(() => {
     const encodedData = searchParams.get('data');
@@ -77,15 +76,13 @@ export default function SummarizationPage() {
     if (!data) return;
     setIsExporting(true);
 
-    // Create a temporary container for the PDF content to be rendered off-screen
     const pdfContainer = document.createElement('div');
     pdfContainer.style.position = 'absolute';
     pdfContainer.style.left = '-9999px';
     document.body.appendChild(pdfContainer);
 
-    // Use ReactDOM.render to get the component into the DOM so html2canvas can see it
-    const { render } = await import('react-dom');
-    render(<PDFDocument data={data} />, pdfContainer);
+    const root = createRoot(pdfContainer);
+    root.render(<PDFDocument data={data} />);
 
     const pdfContentElement = pdfContainer.querySelector('#pdf-content') as HTMLElement;
     if (!pdfContentElement) {
@@ -94,6 +91,9 @@ export default function SummarizationPage() {
         return;
     }
     
+    // Give react time to render the component
+    await new Promise(resolve => setTimeout(resolve, 500));
+
     const canvas = await html2canvas(pdfContentElement, { scale: 2 });
     const imgData = canvas.toDataURL('image/png');
     const pdf = new jsPDF('p', 'mm', 'a4');
@@ -104,10 +104,22 @@ export default function SummarizationPage() {
     const ratio = imgWidth / imgHeight;
     const imgHeightOnPdf = pdfWidth / ratio;
     
-    pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, imgHeightOnPdf);
+    let heightLeft = imgHeightOnPdf;
+    let position = 0;
+
+    pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, imgHeightOnPdf);
+    heightLeft -= pdfHeight;
+
+    while (heightLeft > 0) {
+      position = heightLeft - imgHeightOnPdf;
+      pdf.addPage();
+      pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, imgHeightOnPdf);
+      heightLeft -= pdfHeight;
+    }
+    
     pdf.save(`${data.title.replace(/\s/g, '_')}_summary.pdf`);
 
-    // Clean up the temporary container
+    root.unmount();
     document.body.removeChild(pdfContainer);
     setIsExporting(false);
   };
@@ -130,7 +142,8 @@ export default function SummarizationPage() {
   if (!data) {
     return (
         <div className="container mx-auto max-w-3xl py-8 md:py-12 text-center">
-            <p>Loading summary...</p>
+            <Loader2 className="mx-auto h-12 w-12 animate-spin text-primary" />
+            <p className="mt-4 text-muted-foreground">Loading summary...</p>
         </div>
     )
   }

@@ -80,13 +80,10 @@ export default function AiGeneratorPage() {
     try {
       const fileContent = await file.text();
 
-      if (type === 'summary') {
+      if (type === 'summary' || type === 'flashcards') {
         const result = await summarizeContent({ content: fileContent });
         const encodedSummary = btoa(JSON.stringify(result));
         router.push(`/summarization?data=${encodedSummary}`)
-      } else if (type === 'flashcards') {
-        toast({ title: 'Coming Soon!', description: `The "flashcards" generation feature is under development.` })
-        setIsGenerating(false)
       } else if (type === 'quiz') {
         const topic = file.name.replace(/\.[^/.]+$/, "") // remove file extension
         const { quiz } = await generateQuizFromTopic({ topic: `Content of ${topic}\n\n${fileContent}` })
@@ -175,7 +172,6 @@ export default function AiGeneratorPage() {
                             description="Create a set of flashcards for active recall."
                             onClick={() => handleGenerate('flashcards')}
                             disabled={isGenerating}
-                            comingSoon
                         />
                         <GenerationOptionCard 
                             icon={HelpCircle}
