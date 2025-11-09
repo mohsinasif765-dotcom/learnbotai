@@ -20,3 +20,15 @@ export type PerformanceRecord = {
   percentage: number;
   completedAt: string;
 };
+
+export type Flashcard = {
+  id: string;
+  front: string;
+  back: string;
+};
+
+export type FlashcardSet = {
+  id: string;
+  title: string;
+  flashcards: Flashcard[];
+};

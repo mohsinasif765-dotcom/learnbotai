@@ -10,6 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { useToast } from '@/hooks/use-toast'
 import { useDropzone } from 'react-dropzone'
 import { cn } from '@/lib/utils'
+import { useLocalStorage } from '@/hooks/use-local-storage'
 
 const GenerationOptionCard = ({ icon, title, description, onClick, disabled = false, comingSoon = false }: {
   icon: React.ElementType,
@@ -47,6 +48,7 @@ export default function AiGeneratorPage() {
   const [isGenerating, setIsGenerating] = useState(false)
   const router = useRouter()
   const { toast } = useToast()
+  const [_, setFileContentForGeneration] = useLocalStorage<string | null>('fileContentForGeneration', null)
 
   const onDrop = useCallback((acceptedFiles: File[]) => {
     if (acceptedFiles.length > 0) {
@@ -61,12 +63,11 @@ export default function AiGeneratorPage() {
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
     multiple: false,
-    // Add supported file types here, e.g.
-    // accept: {
-    //   'application/pdf': ['.pdf'],
-    //   'video/mp4': ['.mp4'],
-    //   'audio/mpeg': ['.mp3'],
-    // }
+    accept: {
+      'text/plain': ['.txt'],
+      'text/markdown': ['.md'],
+      'application/pdf': ['.pdf'], // Note: PDF processing needs server-side logic
+    }
   });
   
   const handleGenerate = async (type: 'quiz' | 'summary' | 'flashcards') => {
@@ -80,10 +81,14 @@ export default function AiGeneratorPage() {
     try {
       const fileContent = await file.text();
 
-      if (type === 'summary' || type === 'flashcards') {
+      if (type === 'summary') {
         const result = await summarizeContent({ content: fileContent });
         const encodedSummary = btoa(JSON.stringify(result));
         router.push(`/summarization?data=${encodedSummary}`)
+      } else if (type === 'flashcards') {
+        setFileContentForGeneration(fileContent);
+        const topic = file.name.replace(/\.[^/.]+$/, "");
+        router.push(`/generate-flashcards?topic=${encodeURIComponent(topic)}`);
       } else if (type === 'quiz') {
         const topic = file.name.replace(/\.[^/.]+$/, "") // remove file extension
         const { quiz } = await generateQuizFromTopic({ topic: `Content of ${topic}\n\n${fileContent}` })
@@ -102,9 +107,12 @@ export default function AiGeneratorPage() {
         description: `The AI failed to generate a ${type} from this file. Please try another one.`,
         variant: 'destructive',
       })
-      setIsGenerating(false)
-    } 
-    // No finally block, as navigation should happen before we stop generating state
+    } finally {
+      // For summary, navigation happens, so we don't want to turn off loading state here
+      if (type !== 'summary') {
+        setIsGenerating(false)
+      }
+    }
   }
   
   const removeFile = () => {
