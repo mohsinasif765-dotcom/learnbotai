@@ -5,6 +5,7 @@ import { ArrowRight, Bot, BrainCircuit, Trophy } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { cn } from '@/lib/utils';
 
 const features = [
   {
@@ -81,7 +82,7 @@ export default function Home() {
             </div>
             <div className="mx-auto grid max-w-5xl items-start gap-8 sm:grid-cols-2 md:gap-12 lg:grid-cols-3 mt-12">
               {features.map((feature) => (
-                <Card key={feature.title} className="bg-background/80 backdrop-blur-sm">
+                <Card key={feature.title} className="bg-background/80 backdrop-blur-sm transition-all duration-300 hover:-translate-y-2 hover:shadow-xl">
                   <CardHeader>
                     <div className="flex items-center gap-4">
                       {feature.icon}

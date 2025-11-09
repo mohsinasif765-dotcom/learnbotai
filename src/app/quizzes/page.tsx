@@ -67,7 +67,7 @@ export default function QuizzesPage() {
       {quizzes.length > 0 ? (
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {quizzes.map((quiz) => (
-            <Card key={quiz.id} className="flex flex-col">
+            <Card key={quiz.id} className="flex flex-col transition-all duration-300 hover:-translate-y-2 hover:shadow-xl">
               <CardHeader className="flex-row gap-4 items-start">
                   <div className="flex-1">
                     <CardTitle>{quiz.title}</CardTitle>
@@ -117,7 +117,7 @@ export default function QuizzesPage() {
                       <AlertDialogDescription>
                         This action cannot be undone. This will permanently delete your
                         quiz and any associated performance data.
-                      </AlertDialogDescription>
+                      </A_string_var>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
                       <AlertDialogCancel>Cancel</AlertDialogCancel>
@@ -129,7 +129,7 @@ export default function QuizzesPage() {
           ))}
         </div>
       ) : (
-        <Card className="text-center py-20 flex flex-col items-center justify-center">
+        <Card className="text-center py-20 flex flex-col items-center justify-center transition-all duration-300 hover:-translate-y-2 hover:shadow-xl">
             <CardHeader>
                 <CardTitle>No Quizzes Found</CardTitle>
                 <CardDescription>You haven't created any quizzes yet.</CardDescription>
