@@ -1,106 +1,218 @@
-import Image from 'next/image';
-import Link from 'next/link';
-import { ArrowRight, Bot, BrainCircuit, Trophy } from 'lucide-react';
+'use client'
 
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
-import { cn } from '@/lib/utils';
+import {
+  FileText,
+  Target,
+  HelpCircle,
+  Upload,
+  File,
+  Video,
+  Music,
+  User,
+  History,
+  Bell,
+  BarChart2,
+  LayoutGrid,
+  Home,
+  CreditCard,
+} from 'lucide-react'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { useUser } from '@/firebase'
+import { useLocalStorage } from '@/hooks/use-local-storage'
+import { PerformanceRecord } from '@/lib/types'
+import Link from 'next/link'
+import { cn } from '@/lib/utils'
+import { usePathname } from 'next/navigation'
 
-const features = [
-  {
-    icon: <Bot className="h-8 w-8 text-primary" />,
-    title: 'AI-Powered Quiz Generation',
-    description: 'Let our AI generate challenging quizzes on any topic you can imagine. Just provide a topic and let the magic happen.',
-  },
-  {
-    icon: <BrainCircuit className="h-8 w-8 text-primary" />,
-    title: 'Custom Quiz Creation',
-    description: 'Craft your own quizzes from scratch. Add multiple-choice questions, define correct answers, and share them with others.',
-  },
-  {
-    icon: <Trophy className="h-8 w-8 text-primary" />,
-    title: 'Track Your Performance',
-    description: 'Monitor your progress with detailed performance tracking. See your scores over time and identify areas for improvement.',
-  },
-];
+const StatCard = ({
+  icon,
+  title,
+  value,
+  color,
+}: {
+  icon: React.ReactNode
+  title: string
+  value: string | number
+  color: string
+}) => (
+  <Card className="bg-card/60 backdrop-blur-sm">
+    <CardContent className="p-4">
+      <div
+        className={`w-12 h-12 rounded-lg flex items-center justify-center mb-2 ${color}`}
+      >
+        {icon}
+      </div>
+      <p className="text-2xl font-bold">{value}</p>
+      <p className="text-sm text-muted-foreground">{title}</p>
+    </CardContent>
+  </Card>
+)
 
-export default function Home() {
-  const heroImage = PlaceHolderImages.find((img) => img.id === 'hero-home');
+const FormatCard = ({
+  icon,
+  title,
+  color,
+}: {
+  icon: React.ReactNode
+  title: string
+  color: string
+}) => (
+  <div className="flex flex-col items-center gap-2">
+    <div
+      className={`w-20 h-16 rounded-2xl flex items-center justify-center ${color}`}
+    >
+      {icon}
+    </div>
+    <p className="text-sm font-medium">{title}</p>
+  </div>
+)
+
+const BottomNavItem = ({
+  href,
+  icon,
+  label,
+}: {
+  href: string
+  icon: React.ReactNode
+  label: string
+}) => {
+  const pathname = usePathname()
+  const isActive = pathname === href
   return (
-    <div className="flex flex-col min-h-screen">
-      <main className="flex-1">
-        <section className="w-full py-12 md:py-24 lg:py-32 xl:py-48">
-          <div className="container px-4 md:px-6">
-            <div className="grid gap-6 lg:grid-cols-[1fr_400px] lg:gap-12 xl:grid-cols-[1fr_600px]">
-              <div className="flex flex-col justify-center space-y-4">
-                <div className="space-y-2">
-                  <h1 className="text-3xl font-bold tracking-tighter sm:text-5xl xl:text-6xl/none font-headline">
-                    Unlock Your Potential with LearnBot AI
-                  </h1>
-                  <p className="max-w-[600px] text-muted-foreground md:text-xl">
-                    Create, take, and share quizzes on any subject. Leverage our AI to generate engaging content and track your learning journey.
-                  </p>
-                </div>
-                <div className="flex flex-col gap-2 min-[400px]:flex-row">
-                  <Button asChild size="lg">
-                    <Link href="/quizzes">
-                      Explore Quizzes
-                      <ArrowRight className="ml-2 h-4 w-4" />
-                    </Link>
-                  </Button>
-                  <Button asChild size="lg" variant="outline">
-                    <Link href="/create-quiz">
-                      Create a New Quiz
-                    </Link>
-                  </Button>
-                </div>
-              </div>
-              {heroImage && (
-                <Image
-                  src={heroImage.imageUrl}
-                  alt={heroImage.description}
-                  width={600}
-                  height={400}
-                  className="mx-auto aspect-video overflow-hidden rounded-xl object-cover sm:w-full lg:order-last"
-                  data-ai-hint={heroImage.imageHint}
-                />
-              )}
-            </div>
-          </div>
-        </section>
+    <Link href={href} className="flex flex-col items-center gap-1">
+      <div
+        className={cn(
+          'p-3 rounded-lg',
+          isActive ? 'bg-primary/10' : 'bg-transparent'
+        )}
+      >
+        {icon}
+      </div>
+      <span
+        className={cn(
+          'text-xs',
+          isActive ? 'text-primary font-bold' : 'text-muted-foreground'
+        )}
+      >
+        {label}
+      </span>
+    </Link>
+  )
+}
 
-        <section className="w-full py-12 md:py-24 bg-muted/40">
-          <div className="container px-4 md:px-6">
-            <div className="flex flex-col items-center justify-center space-y-4 text-center">
-              <div className="space-y-2">
-                <h2 className="text-3xl font-bold tracking-tighter sm:text-5xl font-headline">Why LearnBot AI?</h2>
-                <p className="max-w-[900px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
-                  Our platform is designed to make learning interactive, efficient, and fun. Here’s what sets us apart.
-                </p>
-              </div>
-            </div>
-            <div className="mx-auto grid max-w-5xl items-start gap-8 sm:grid-cols-2 md:gap-12 lg:grid-cols-3 mt-12">
-              {features.map((feature) => (
-                <Card key={feature.title} className="bg-background/80 backdrop-blur-sm transition-all duration-300 hover:-translate-y-2 hover:shadow-xl">
-                  <CardHeader>
-                    <div className="flex items-center gap-4">
-                      {feature.icon}
-                      <CardTitle>{feature.title}</CardTitle>
-                    </div>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-muted-foreground">{feature.description}</p>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
+export default function DashboardPage() {
+  const { user } = useUser()
+  const [performanceHistory] = useLocalStorage<PerformanceRecord[]>(
+    'performanceHistory',
+    []
+  )
+
+  const testsTaken = performanceHistory.length
+  const avgScore =
+    testsTaken > 0
+      ? Math.round(
+          performanceHistory.reduce((acc, r) => acc + r.percentage, 0) /
+            testsTaken
+        )
+      : 0
+  const totalQuestions = performanceHistory.reduce(
+    (acc, r) => acc + r.totalQuestions,
+    0
+  )
+
+  return (
+    <div className="flex flex-col min-h-screen bg-background text-foreground pb-24 md:pb-0">
+      <header className="p-4 flex justify-between items-center">
+        <div>
+          <h1 className="text-2xl font-bold">Dashboard</h1>
+          <p className="text-muted-foreground">Welcome back!</p>
+        </div>
+        <div className="flex items-center gap-2">
+          <Button variant="ghost" size="icon" className="rounded-full">
+            <History className="h-5 w-5" />
+          </Button>
+          <Button variant="ghost" size="icon" className="rounded-full relative">
+            <Bell className="h-5 w-5" />
+            <div className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full border-2 border-background"></div>
+          </Button>
+          <Button variant="ghost" size="icon" className="rounded-full">
+            <User className="h-5 w-5" />
+          </Button>
+        </div>
+      </header>
+
+      <main className="flex-1 p-4 space-y-8">
+        <div className="grid grid-cols-3 gap-4">
+          <StatCard
+            icon={<FileText className="text-white" />}
+            title="Tests taken"
+            value={testsTaken}
+            color="bg-gradient-to-br from-cyan-400 to-blue-500"
+          />
+          <StatCard
+            icon={<Target className="text-white" />}
+            title="Avg Score"
+            value={`${avgScore}%`}
+            color="bg-gradient-to-br from-pink-400 to-purple-500"
+          />
+          <StatCard
+            icon={<HelpCircle className="text-white" />}
+            title="Total Questions"
+            value={totalQuestions}
+            color="bg-gradient-to-br from-red-400 to-orange-500"
+          />
+        </div>
+
+        <Card className="bg-card/60 backdrop-blur-sm">
+          <CardHeader>
+            <CardTitle>Start New Test</CardTitle>
+          </CardHeader>
+          <CardContent className="text-center">
+            <p className="text-muted-foreground mb-4">
+              Upload your learning material and let AI create a personalized
+              quiz for you
+            </p>
+            <Button
+              size="lg"
+              className="w-full bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white"
+            >
+              <Upload className="mr-2" />
+              Upload Content
+            </Button>
+          </CardContent>
+        </Card>
+
+        <div>
+          <h2 className="text-lg font-semibold mb-4">Supported Formats</h2>
+          <div className="grid grid-cols-3 gap-4">
+            <FormatCard
+              icon={<File className="text-white" size={32} />}
+              title="PDF"
+              color="bg-gradient-to-br from-red-400 to-orange-500"
+            />
+            <FormatCard
+              icon={<Video className="text-white" size={32} />}
+              title="Video"
+              color="bg-gradient-to-br from-cyan-400 to-blue-500"
+            />
+            <FormatCard
+              icon={<Music className="text-white" size={32} />}
+              title="Audio"
+              color="bg-gradient-to-br from-pink-400 to-purple-500"
+            />
           </div>
-        </section>
+        </div>
       </main>
-      <footer className="flex items-center justify-center py-6">
-        <p className="text-xs text-muted-foreground">&copy; 2024 LearnBot AI. All rights reserved.</p>
+
+      <footer className="fixed bottom-0 left-0 right-0 bg-background/80 backdrop-blur-sm border-t p-2 md:hidden">
+        <div className="flex justify-around items-center">
+          <BottomNavItem href="/" icon={<Home />} label="Home" />
+          <BottomNavItem href="/ai-generator" icon={<Upload />} label="Upload" />
+          <BottomNavItem href="/performance" icon={<BarChart2 />} label="Billing" />
+          <BottomNavItem href="/quizzes" icon={<User />} label="Profile" />
+        </div>
       </footer>
     </div>
-  );
+  )
 }
