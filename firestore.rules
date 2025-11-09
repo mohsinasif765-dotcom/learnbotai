@@ -39,20 +39,23 @@ service cloud.firestore {
         return request.auth.uid == userId;
       }
       
-      // Helper function to check if the incoming data is valid for an update.
-      function isValidUpdate() {
-        // Allow updating only 'credits', 'lastModified', and 'lastCreditAwardedAt'.
-        let allowedFields = ['credits', 'lastModified', 'lastCreditAwardedAt'];
-        // Ensure no other fields are being changed except the allowed ones.
-        return request.resource.data.keys().hasOnly(resource.data.keys().concat(allowedFields))
-               && request.resource.data.id == resource.data.id // ID must be immutable
-               && request.resource.data.email == resource.data.email // Email must be immutable
-               && request.resource.data.name == resource.data.name // Name must be immutable
-               && request.resource.data.createdAt == resource.data.createdAt; // createdAt is immutable
+      // Helper function to check if the incoming data is valid for an update, protecting immutable fields.
+      function areImmutableFieldsUnchanged() {
+        // A field is safe if it's not in the request or if its value hasn't changed.
+        let idUnchanged = !('id' in request.resource.data) || request.resource.data.id == resource.data.id;
+        let emailUnchanged = !('email' in request.resource.data) || request.resource.data.email == resource.data.email;
+        let nameUnchanged = !('name' in request.resource.data) || request.resource.data.name == resource.data.name;
+        let createdAtUnchanged = !('createdAt' in request.resource.data) || request.resource.data.createdAt == resource.data.createdAt;
+        
+        return idUnchanged && emailUnchanged && nameUnchanged && createdAtUnchanged;
       }
       
       // Users can only decrease their credit count, or receive a daily bonus of 10.
       function isCreditUpdateValid() {
+          // If credits aren't being updated, it's valid.
+          if (!('credits' in request.resource.data)) {
+            return true;
+          }
           let isSpending = request.resource.data.credits <= resource.data.credits;
           let isDailyBonus = request.resource.data.credits == resource.data.credits + 10;
           return isSpending || isDailyBonus;
@@ -61,7 +64,7 @@ service cloud.firestore {
       allow get: if isOwner(userId);
       allow list: if false; // Disallow listing all users.
       allow create: if isSignedIn() && isOwner(userId) && request.resource.data.id == userId;
-      allow update: if isOwner(userId) && isValidUpdate() && isCreditUpdateValid();
+      allow update: if isOwner(userId) && areImmutableFieldsUnchanged() && isCreditUpdateValid();
       allow delete: if isOwner(userId);
     }
   }

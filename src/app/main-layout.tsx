@@ -283,6 +283,7 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
         updateDocumentNonBlocking(userDocRef, {
           credits: newCredits,
           lastCreditAwardedAt: now.toISOString(),
+          lastModified: serverTimestamp(),
         });
         toast({
           title: "Daily Bonus!",
