@@ -33,11 +33,10 @@ const TestPaperPDF = ({ set, instituteName, logo }: { set: FlashcardSet, institu
                 <p>Score: _________________________</p>
             </div>
         </div>
-        <div className="space-y-8">
+        <div className="space-y-6">
             {set.flashcards.map((card, index) => (
                 <div key={card.id} className="break-inside-avoid">
-                    <p className="font-semibold text-xl text-gray-800 mb-4">{index + 1}. {card.front}</p>
-                    <div className="h-28 border-b-2 border-dashed border-gray-300 ml-8"></div>
+                    <p className="font-semibold text-xl text-gray-800">{index + 1}. {card.front}</p>
                 </div>
             ))}
         </div>
