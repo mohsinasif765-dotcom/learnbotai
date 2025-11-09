@@ -56,8 +56,19 @@ service cloud.firestore {
           if (!('credits' in request.resource.data)) {
             return true;
           }
+          
+          // Case 1: First time credits are being set for a new user.
+          // `resource` is the document state *before* the update.
+          if (!('credits' in resource.data)) {
+            return request.resource.data.credits == 10;
+          }
+      
+          // Case 2: User is spending credits.
           let isSpending = request.resource.data.credits <= resource.data.credits;
+          
+          // Case 3: User is receiving the daily bonus.
           let isDailyBonus = request.resource.data.credits == resource.data.credits + 10;
+          
           return isSpending || isDailyBonus;
       }
 
