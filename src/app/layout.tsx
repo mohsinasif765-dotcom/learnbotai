@@ -7,7 +7,6 @@ import { FirebaseClientProvider } from '@/firebase';
 export const metadata: Metadata = {
   title: 'LearnBot AI',
   description: 'An AI-powered quiz application to help you learn and test your knowledge on any topic.',
-  manifest: '/manifest',
 };
 
 export const viewport: Viewport = {
