@@ -12,7 +12,7 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import Link from 'next/link'
-import { FilePlus, GripVertical, LayoutGrid, Layers, Eye, Trash, Pencil, FileText } from 'lucide-react'
+import { FilePlus, GripVertical, LayoutGrid, Layers, Eye, Trash, Pencil, FileText, BrainCircuit } from 'lucide-react'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -33,6 +33,23 @@ import {
 import { useToast } from '@/hooks/use-toast'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { formatDistanceToNow } from 'date-fns'
+
+const EmptyContentCard = ({ title, description, buttonText, buttonIcon: ButtonIcon }: { title: string, description: string, buttonText: string, buttonIcon: React.ElementType }) => (
+    <Card className="text-center py-20 flex flex-col items-center justify-center transition-all duration-300 hover:-translate-y-2 hover:shadow-xl">
+        <CardHeader>
+            <CardTitle>{title}</CardTitle>
+            <CardDescription>{description}</CardDescription>
+        </CardHeader>
+        <CardContent>
+            <Button asChild>
+                <Link href="/ai-generator">
+                    <ButtonIcon className="mr-2 h-4 w-4" />
+                    {buttonText}
+                </Link>
+            </Button>
+        </CardContent>
+    </Card>
+)
 
 export default function LibraryPage() {
   const [quizzes, setQuizzes] = useLocalStorage<Quiz[]>('quizzes', [])
@@ -64,6 +81,8 @@ export default function LibraryPage() {
     });
   };
 
+  const isLibraryEmpty = quizzes.length === 0 && flashcardSets.length === 0 && summaries.length === 0;
+
   return (
     <div className="container mx-auto max-w-6xl py-8 md:py-12">
       <div className="flex justify-between items-center mb-8">
@@ -84,6 +103,25 @@ export default function LibraryPage() {
         </Button>
       </div>
 
+      {isLibraryEmpty ? (
+         <Card className="text-center py-20 flex flex-col items-center justify-center transition-all duration-300 hover:-translate-y-2 hover:shadow-xl border-2 border-dashed">
+            <CardHeader>
+                <div className="mx-auto bg-primary/10 p-4 rounded-full w-fit mb-4">
+                    <BrainCircuit className="w-12 h-12 text-primary" />
+                </div>
+                <CardTitle className='text-2xl'>Your Library is Empty</CardTitle>
+                <CardDescription className='text-lg'>Start by letting our AI create learning materials for you.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <Button asChild size="lg">
+                    <Link href="/ai-generator">
+                        <FilePlus className="mr-2 h-4 w-4" />
+                        Create Your First Item
+                    </Link>
+                </Button>
+            </CardContent>
+        </Card>
+      ) : (
       <Tabs defaultValue="quizzes" className="w-full">
         <TabsList className="grid w-full grid-cols-3 max-w-md mx-auto mb-8">
           <TabsTrigger value="quizzes">Quizzes ({quizzes.length})</TabsTrigger>
@@ -157,20 +195,12 @@ export default function LibraryPage() {
               ))}
             </div>
           ) : (
-            <Card className="text-center py-20 flex flex-col items-center justify-center transition-all duration-300 hover:-translate-y-2 hover:shadow-xl">
-                <CardHeader>
-                    <CardTitle>No Quizzes Found</CardTitle>
-                    <CardDescription>You haven't created any quizzes yet.</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <Button asChild>
-                        <Link href="/ai-generator">
-                            <FilePlus className="mr-2 h-4 w-4" />
-                            Create Your First Quiz
-                        </Link>
-                    </Button>
-                </CardContent>
-            </Card>
+             <EmptyContentCard
+                title="No Quizzes Found"
+                description="You haven't created any quizzes yet."
+                buttonText="Create a Quiz"
+                buttonIcon={FilePlus}
+             />
           )}
         </TabsContent>
 
@@ -233,20 +263,12 @@ export default function LibraryPage() {
                 ))}
               </div>
             ) : (
-            <Card className="text-center py-20 flex flex-col items-center justify-center transition-all duration-300 hover:-translate-y-2 hover:shadow-xl">
-                <CardHeader>
-                    <CardTitle>No Flashcards Found</CardTitle>
-                    <CardDescription>You haven't generated any flashcards yet.</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <Button asChild>
-                        <Link href="/ai-generator">
-                            <FilePlus className="mr-2 h-4 w-4" />
-                            Generate Flashcards
-                        </Link>
-                    </Button>
-                </CardContent>
-            </Card>
+            <EmptyContentCard
+                title="No Flashcards Found"
+                description="You haven't generated any flashcards yet."
+                buttonText="Generate Flashcards"
+                buttonIcon={Layers}
+            />
             )}
         </TabsContent>
 
@@ -309,23 +331,16 @@ export default function LibraryPage() {
                 ))}
               </div>
             ) : (
-            <Card className="text-center py-20 flex flex-col items-center justify-center transition-all duration-300 hover:-translate-y-2 hover:shadow-xl">
-                <CardHeader>
-                    <CardTitle>No Summaries Found</CardTitle>
-                    <CardDescription>You haven't generated any summaries yet.</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <Button asChild>
-                        <Link href="/ai-generator">
-                            <FilePlus className="mr-2 h-4 w-4" />
-                            Generate a Summary
-                        </Link>
-                    </Button>
-                </CardContent>
-            </Card>
+            <EmptyContentCard
+                title="No Summaries Found"
+                description="You haven't generated any summaries yet."
+                buttonText="Generate a Summary"
+                buttonIcon={FileText}
+            />
             )}
         </TabsContent>
       </Tabs>
+      )}
     </div>
   )
 }
