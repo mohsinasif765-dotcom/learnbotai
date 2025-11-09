@@ -13,6 +13,7 @@
  * - User listing is disallowed to protect privacy.
  * - Data consistency between the path and document ID is enforced.
  * - No collaborative features are enabled, so shared access patterns are not used.
+ * - Users can only decrease their own credit count, not increase it.
  */
 rules_version = '2';
 service cloud.firestore {
@@ -37,17 +38,29 @@ service cloud.firestore {
       function isOwner(userId) {
         return request.auth.uid == userId;
       }
-
-      // Helper function to check if the authenticated user is the existing owner of the document.
-      function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
+      
+      // Helper function to check if the incoming data is valid for an update.
+      function isValidUpdate() {
+        // Allow updating only 'credits' and 'lastModified'.
+        let allowedFields = ['credits', 'lastModified'];
+        // Ensure no other fields are being changed except the allowed ones.
+        return request.resource.data.keys().hasOnly(resource.data.keys().concat(allowedFields))
+               && request.resource.data.id == resource.data.id // ID must be immutable
+               && request.resource.data.email == resource.data.email // Email must be immutable
+               && request.resource.data.name == resource.data.name // Name must be immutable
+               && request.resource.data.createdAt == resource.data.createdAt; // createdAt is immutable
+      }
+      
+      // Users can only decrease their credit count, not increase it, unless they are purchasing.
+      function isCreditUpdateValid() {
+          return request.resource.data.credits <= resource.data.credits;
       }
 
       allow get: if isOwner(userId);
       allow list: if false; // Disallow listing all users.
       allow create: if isSignedIn() && isOwner(userId) && request.resource.data.id == userId;
-      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id; // Enforce immutability of userId
-      allow delete: if isExistingOwner(userId);
+      allow update: if isOwner(userId) && isValidUpdate() && isCreditUpdateValid();
+      allow delete: if isOwner(userId);
     }
   }
 }

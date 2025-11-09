@@ -11,6 +11,9 @@ import { Icons } from '@/components/icons'
 import { createRoot } from 'react-dom/client'
 import { Summary } from '@/lib/types'
 import { useLocalStorage } from '@/hooks/use-local-storage'
+import { useUser, useFirestore, useMemoFirebase, updateDocumentNonBlocking, useDoc } from '@/firebase'
+import { doc, serverTimestamp } from 'firebase/firestore'
+import { useToast } from '@/hooks/use-toast'
 
 type SummaryData = {
   title: string;
@@ -56,10 +59,17 @@ const PDFDocument = ({ data }: { data: SummaryData }) => (
 export default function SummarizationPage() {
   const router = useRouter();
   const searchParams = useSearchParams()
+  const { toast } = useToast()
+  const { user } = useUser()
+  const firestore = useFirestore()
+
   const [data, setData] = useState<Summary | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isExporting, setIsExporting] = useState(false);
   const [summaries, setSummaries] = useLocalStorage<Summary[]>('summaries', []);
+  
+  const userDocRef = useMemoFirebase(() => user ? doc(firestore, 'users', user.uid) : null, [firestore, user])
+  const { data: userData } = useDoc(userDocRef)
 
   useEffect(() => {
     const id = searchParams.get('id');
@@ -76,6 +86,13 @@ export default function SummarizationPage() {
     }
 
     if (encodedData) {
+      if (userData && userData.credits < 1) {
+        setError("You don't have enough credits to generate a summary. Please purchase more.");
+        toast({ title: "Insufficient Credits", description: "Please purchase more credits to generate summaries.", variant: "destructive"})
+        router.push('/billing')
+        return
+      }
+
       try {
         const decoded = JSON.parse(atob(encodedData));
         const newSummary: Summary = {
@@ -85,6 +102,16 @@ export default function SummarizationPage() {
         };
         setSummaries(prev => [...prev, newSummary]);
         setData(newSummary);
+        
+        // Deduct credit
+        if (userDocRef && userData) {
+          updateDocumentNonBlocking(userDocRef, { 
+            credits: Math.max(0, userData.credits - 1),
+            lastModified: serverTimestamp()
+          })
+          toast({ title: 'Credit Used', description: '1 credit has been deducted for the summary generation.'})
+        }
+        
         // Redirect to a clean URL with the ID
         router.replace(`/summarization?id=${newSummary.id}`);
       } catch (e) {
@@ -96,7 +123,7 @@ export default function SummarizationPage() {
         setError("No summary data was found. Please generate a summary first.");
       }
     }
-  }, [searchParams, summaries, setSummaries, router]);
+  }, [searchParams, summaries, setSummaries, router, userDocRef, userData, toast]);
 
   const handleExport = async () => {
     if (!data) return;

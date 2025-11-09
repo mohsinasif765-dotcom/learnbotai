@@ -18,31 +18,32 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { format } from 'date-fns';
+import { Progress } from '@/components/ui/progress';
 
 const plans = [
     {
         name: 'Hobbyist',
-        price: '$5',
-        credits: 100,
+        price: '$10',
+        credits: 500,
         description: 'Perfect for getting started and occasional use.',
-        features: ['100 credits', 'Standard access'],
+        features: ['500 credits', 'Standard access'],
         icon: Sparkles
     },
     {
         name: 'Student',
-        price: '$10',
-        credits: 500,
+        price: '$25',
+        credits: 1500,
         description: 'Ideal for students and frequent learners.',
-        features: ['500 credits', 'Standard access', 'Priority support'],
+        features: ['1500 credits', 'Standard access', 'Priority support'],
         popular: true,
         icon: Zap
     },
     {
         name: 'Pro',
-        price: '$25',
-        credits: 2000,
+        price: '$50',
+        credits: 5000,
         description: 'For power users and professionals.',
-        features: ['2000 credits', 'Priority access', 'Dedicated support'],
+        features: ['5000 credits', 'Priority access', 'Dedicated support'],
         icon: Gem
     }
 ];
@@ -51,6 +52,7 @@ const transactionHistory = [
     { id: 1, date: new Date(), description: 'Initial credit grant', amount: '+10 credits' },
     { id: 2, date: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000), description: 'Generated a quiz', amount: '-1 credit' },
     { id: 3, date: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000), description: 'Generated flashcards', amount: '-2 credits' },
+    { id: 4, date: new Date(Date.now() - 6 * 24 * 60 * 60 * 1000), description: 'Generated a summary', amount: '-1 credit' },
 ];
 
 export default function BillingPage() {
@@ -89,6 +91,28 @@ export default function BillingPage() {
             
             <div className="grid gap-8 lg:grid-cols-3">
                 <div className="lg:col-span-2 space-y-8">
+                    {/* Balance card for mobile */}
+                    <div className="lg:hidden">
+                        <Card>
+                            <CardHeader>
+                                <CardTitle>Your Balance</CardTitle>
+                            </CardHeader>
+                            <CardContent className="text-center space-y-4">
+                                {isLoading ? (
+                                    <>
+                                        <Skeleton className="h-12 w-3/4 mx-auto" />
+                                        <Skeleton className="h-6 w-1/2 mx-auto" />
+                                    </>
+                                ) : (
+                                    <>
+                                        <p className="text-5xl font-bold tracking-tight text-primary">{currentCredits}</p>
+                                        <p className="text-muted-foreground">Available Credits</p>
+                                    </>
+                                )}
+                            </CardContent>
+                        </Card>
+                    </div>
+
                      <Card>
                         <CardHeader>
                             <CardTitle>Credit Plans</CardTitle>
@@ -105,7 +129,10 @@ export default function BillingPage() {
                                             <plan.icon className="w-6 h-6 text-primary" />
                                         </div>
                                         <CardTitle>{plan.name}</CardTitle>
-                                        <p className="text-3xl font-bold">{plan.price}</p>
+                                        <div className="flex items-baseline gap-2">
+                                            <p className="text-3xl font-bold">{plan.price}</p>
+                                            <span className='text-muted-foreground'>/ {plan.credits} credits</span>
+                                        </div>
                                         <CardDescription>{plan.description}</CardDescription>
                                     </CardHeader>
                                     <CardContent className="flex-1 space-y-4">
@@ -162,28 +189,30 @@ export default function BillingPage() {
                     </Card>
                 </div>
 
-                <div className="space-y-8">
-                    <Card className="sticky top-20">
+                <div className="hidden lg:block space-y-8">
+                    <Card className="sticky top-24">
                         <CardHeader>
                             <CardTitle>Your Balance</CardTitle>
+                            <CardDescription>Free Plan</CardDescription>
                         </CardHeader>
                         <CardContent className="text-center space-y-4">
                              {isLoading ? (
                                 <>
                                     <Skeleton className="h-12 w-3/4 mx-auto" />
-                                    <Skeleton className="h-6 w-1/2 mx-auto" />
+                                    <Skeleton className="h-4 w-1/2 mx-auto" />
+                                    <Skeleton className="h-2 w-full mx-auto" />
                                 </>
                             ) : (
                                 <>
                                     <p className="text-5xl font-bold tracking-tight text-primary">{currentCredits}</p>
                                     <p className="text-muted-foreground">Available Credits</p>
+                                    <Progress value={currentCredits} max={10} className="w-full h-2" />
                                 </>
                             )}
                         </CardContent>
                         <CardFooter>
-                             <Button className="w-full" disabled>
-                                <Zap className="mr-2 h-4 w-4" />
-                                Use Credits
+                             <Button className="w-full" variant="secondary">
+                                Add More Credits
                             </Button>
                         </CardFooter>
                     </Card>

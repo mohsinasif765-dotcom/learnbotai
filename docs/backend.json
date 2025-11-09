@@ -25,8 +25,13 @@
           "format": "date-time"
         },
         "credits": {
-            "type": "number",
-            "description": "The number of available credits for the user."
+          "type": "number",
+          "description": "The number of available credits for the user."
+        },
+        "lastModified": {
+          "type": "string",
+          "description": "Timestamp indicating when the user document was last modified.",
+          "format": "date-time"
         }
       },
       "required": [
