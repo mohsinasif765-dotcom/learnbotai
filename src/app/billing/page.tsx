@@ -22,36 +22,36 @@ import { Progress } from '@/components/ui/progress';
 
 const plans = [
     {
+        name: 'Basic',
+        price: '$3.99',
+        credits: 300,
+        description: 'Perfect for trying out the features.',
+        features: ['300 credits', 'Standard access'],
+        icon: Sparkles
+    },
+    {
         name: 'Starter',
         price: '$9.99',
         credits: 1000,
-        description: 'Perfect for getting started and occasional use.',
-        features: ['1,000 credits', 'Standard access'],
-        icon: Sparkles
+        description: 'Ideal for occasional use.',
+        features: ['1,000 credits', 'Standard access', 'Email support'],
+        popular: true,
+        icon: Zap
     },
     {
         name: 'Student',
         price: '$19.99',
         credits: 2500,
-        description: 'Ideal for students and frequent learners.',
-        features: ['2,500 credits', 'Standard access', 'Priority support'],
-        popular: true,
-        icon: Zap
+        description: 'For students and frequent learners.',
+        features: ['2,500 credits', 'Priority access', 'Priority support'],
+        icon: Gem
     },
     {
         name: 'Pro',
         price: '$32.99',
         credits: 5000,
         description: 'For power users and professionals.',
-        features: ['5,000 credits', 'Priority access', 'Dedicated support'],
-        icon: Gem
-    },
-    {
-        name: 'Power User',
-        price: '$49.99',
-        credits: 10000,
-        description: 'For heavy-duty usage and large projects.',
-        features: ['10,000 credits', 'Highest priority', '24/7 support'],
+        features: ['5,000 credits', 'Highest priority', '24/7 support'],
         icon: Rocket
     }
 ];
