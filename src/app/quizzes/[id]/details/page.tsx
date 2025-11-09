@@ -13,7 +13,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
-import { Loader2, Play, FileText, ArrowLeft, Edit } from 'lucide-react'
+import { Loader2, Play, ArrowLeft, Edit } from 'lucide-react'
 
 export default function QuizDetailsPage() {
   const params = useParams()
