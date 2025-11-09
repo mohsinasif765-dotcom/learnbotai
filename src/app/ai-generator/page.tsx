@@ -2,13 +2,44 @@
 
 import { useState, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
-import { Bot, Loader2, UploadCloud, File as FileIcon, X } from 'lucide-react'
+import { Bot, Loader2, UploadCloud, File as FileIcon, X, HelpCircle, Layers, FileText } from 'lucide-react'
 import { generateQuizFromTopic } from '@/ai/flows/generate-quiz-from-topic'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { useToast } from '@/hooks/use-toast'
 import { useDropzone } from 'react-dropzone'
 import { cn } from '@/lib/utils'
+
+const GenerationOptionCard = ({ icon, title, description, onClick, disabled = false, comingSoon = false }: {
+  icon: React.ElementType,
+  title: string,
+  description: string,
+  onClick: () => void,
+  disabled?: boolean,
+  comingSoon?: boolean
+}) => {
+  const Icon = icon
+  return (
+    <Card 
+      className={cn(
+        "text-center transition-all duration-300 hover:-translate-y-1 hover:shadow-lg cursor-pointer",
+        disabled && "cursor-not-allowed opacity-60 hover:transform-none hover:shadow-none"
+      )}
+      onClick={() => !disabled && onClick()}
+    >
+      {comingSoon && <div className="absolute top-2 right-2 bg-accent text-accent-foreground text-xs font-semibold px-2 py-1 rounded-full">Soon</div>}
+      <CardHeader className="items-center">
+        <div className="p-3 rounded-full bg-primary/10">
+          <Icon className="h-8 w-8 text-primary" />
+        </div>
+        <CardTitle>{title}</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <CardDescription>{description}</CardDescription>
+      </CardContent>
+    </Card>
+  )
+}
 
 export default function AiGeneratorPage() {
   const [file, setFile] = useState<File | null>(null)
@@ -36,19 +67,26 @@ export default function AiGeneratorPage() {
     //   'audio/mpeg': ['.mp3'],
     // }
   });
-
-  const handleGenerateQuiz = async () => {
+  
+  const handleGenerate = async (type: 'quiz' | 'summary' | 'flashcards') => {
     if (!file) {
-      toast({
-        title: 'File required',
-        description: 'Please upload a file to generate a quiz.',
-        variant: 'destructive',
-      })
+      toast({ title: 'File required', description: 'Please upload a file first.', variant: 'destructive' })
       return
     }
-    
-    // This is a placeholder. The AI flow needs to be updated to handle file content.
-    // For now, we'll just use the file name as the topic.
+
+    if (type === 'summary' || type === 'flashcards') {
+      toast({ title: 'Coming Soon!', description: `The "${type}" generation feature is under development.` })
+      return
+    }
+
+    if (type === 'quiz') {
+      await handleGenerateQuiz();
+    }
+  }
+
+  const handleGenerateQuiz = async () => {
+    if (!file) return;
+
     const topic = file.name.replace(/\.[^/.]+$/, "") // remove file extension
 
     try {
@@ -84,16 +122,16 @@ export default function AiGeneratorPage() {
         <UploadCloud className="mx-auto h-12 w-12 text-primary" />
         <h1 className="text-3xl font-bold tracking-tight sm:text-4xl font-headline">Upload Your Content</h1>
         <p className="text-muted-foreground md:text-lg">
-          Let our AI create a quiz from your study materials. Upload a file to get started.
+          Let our AI create learning materials from your files. Upload something to get started.
         </p>
       </div>
 
       <Card className="mt-8">
         <CardHeader>
           <CardTitle>Upload File</CardTitle>
-          <CardDescription>Upload your learning material and let AI create a personalized quiz for you.</CardDescription>
+          <CardDescription>Upload your learning material and choose what you want to generate.</CardDescription>
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent className="space-y-6">
           {!file ? (
             <div 
               {...getRootProps()} 
@@ -112,23 +150,54 @@ export default function AiGeneratorPage() {
                <p className="text-xs mt-2">(PDF, Video, Audio)</p>
             </div>
           ) : (
-            <div className="flex items-center justify-between p-4 border rounded-lg bg-muted/30">
-              <div className='flex items-center gap-3'>
-                <FileIcon className="h-6 w-6 text-primary"/>
-                <span className="font-medium truncate">{file.name}</span>
-              </div>
-              <Button variant="ghost" size="icon" onClick={removeFile}>
-                <X className="h-4 w-4" />
-              </Button>
+            <div className="space-y-6">
+                <div className="flex items-center justify-between p-4 border rounded-lg bg-muted/30">
+                  <div className='flex items-center gap-3'>
+                    <FileIcon className="h-6 w-6 text-primary"/>
+                    <span className="font-medium truncate">{file.name}</span>
+                  </div>
+                  <Button variant="ghost" size="icon" onClick={removeFile} disabled={isGenerating}>
+                    <X className="h-4 w-4" />
+                  </Button>
+                </div>
+
+                <div>
+                    <h3 className="text-lg font-semibold text-center mb-4">What would you like to generate?</h3>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <GenerationOptionCard 
+                            icon={FileText}
+                            title="Summarization"
+                            description="Get a concise summary of the key points."
+                            onClick={() => handleGenerate('summary')}
+                            disabled={isGenerating}
+                            comingSoon
+                        />
+                        <GenerationOptionCard 
+                            icon={Layers}
+                            title="Flashcards"
+                            description="Create a set of flashcards for active recall."
+                            onClick={() => handleGenerate('flashcards')}
+                            disabled={isGenerating}
+                            comingSoon
+                        />
+                        <GenerationOptionCard 
+                            icon={HelpCircle}
+                            title="Quiz"
+                            description="Test your knowledge with a multiple-choice quiz."
+                            onClick={() => handleGenerate('quiz')}
+                            disabled={isGenerating}
+                        />
+                    </div>
+                </div>
+
+                {isGenerating && (
+                    <div className="flex items-center justify-center gap-2 text-muted-foreground">
+                        <Loader2 className="h-5 w-5 animate-spin" />
+                        <span>Generating... please wait.</span>
+                    </div>
+                )}
             </div>
           )}
-
-          <div className="flex justify-end">
-             <Button onClick={handleGenerateQuiz} disabled={isGenerating || !file} size="lg">
-              {isGenerating ? <Loader2 className="animate-spin" /> : <Bot className="mr-2" />}
-              Generate Quiz
-            </Button>
-          </div>
         </CardContent>
       </Card>
     </div>
