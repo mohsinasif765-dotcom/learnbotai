@@ -97,12 +97,12 @@ export default function CreateQuizPage() {
         prev.map((q) => (q.id === quizIdToEdit ? { ...data, id: quizIdToEdit } : q))
       )
       toast({ title: 'Success!', description: 'Your quiz has been updated.' })
-      router.push(`/quizzes/${quizIdToEdit}`)
+      router.push(`/library/quizzes/${quizIdToEdit}/details`)
     } else {
       const newQuiz: Quiz = { ...data, id: crypto.randomUUID() }
       setQuizzes((prev) => [...prev, newQuiz])
       toast({ title: 'Success!', description: 'Your new quiz has been created.' })
-      router.push('/quizzes')
+      router.push('/library')
     }
   }
   
