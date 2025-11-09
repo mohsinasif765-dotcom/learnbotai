@@ -15,8 +15,9 @@ import {
   Home,
   Trophy,
   Layers,
+  BrainCircuit,
 } from 'lucide-react'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { useUser } from '@/firebase'
 import { useLocalStorage } from '@/hooks/use-local-storage'
@@ -116,9 +117,32 @@ export default function DashboardPage() {
           />
         </div>
 
+        <Card className="bg-gradient-to-br from-primary/90 to-accent/90 text-primary-foreground border-0 shadow-lg">
+          <CardHeader>
+              <div className="flex items-center gap-3">
+                  <div className="p-3 bg-primary-foreground/20 rounded-lg">
+                      <Target className="w-6 h-6 text-primary-foreground" />
+                  </div>
+                  <CardTitle className='text-2xl'>Challenge Your Knowledge</CardTitle>
+              </div>
+          </CardHeader>
+          <CardContent>
+              <CardDescription className='text-primary-foreground/80 mb-4'>
+                  Pick any topic, from astrophysics to ancient history, and see how you score. A new challenge awaits!
+              </CardDescription>
+              <Button asChild variant="secondary" className='w-full'>
+                  <Link href="/create-quiz-from-topic">
+                      <BrainCircuit className="mr-2 h-4 w-4" />
+                      Generate Quiz from Topic
+                  </Link>
+              </Button>
+          </CardContent>
+      </Card>
+
+
         <Card className="bg-card/60 backdrop-blur-sm">
           <CardHeader>
-            <CardTitle>Start New Test</CardTitle>
+            <CardTitle>Create from a File</CardTitle>
           </CardHeader>
           <CardContent className="text-center">
             <p className="text-muted-foreground mb-4">
