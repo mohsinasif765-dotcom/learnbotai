@@ -4,6 +4,7 @@ import { useState, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import { Bot, Loader2, UploadCloud, File as FileIcon, X, HelpCircle, Layers, FileText } from 'lucide-react'
 import { generateQuizFromTopic } from '@/ai/flows/generate-quiz-from-topic'
+import { summarizeContent } from '@/ai/flows/summarize-content'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { useToast } from '@/hooks/use-toast'
@@ -73,43 +74,40 @@ export default function AiGeneratorPage() {
       toast({ title: 'File required', description: 'Please upload a file first.', variant: 'destructive' })
       return
     }
-
-    if (type === 'summary' || type === 'flashcards') {
-      toast({ title: 'Coming Soon!', description: `The "${type}" generation feature is under development.` })
-      return
-    }
-
-    if (type === 'quiz') {
-      await handleGenerateQuiz();
-    }
-  }
-
-  const handleGenerateQuiz = async () => {
-    if (!file) return;
-
-    const topic = file.name.replace(/\.[^/.]+$/, "") // remove file extension
-
+    
+    setIsGenerating(true)
+    
     try {
-      setIsGenerating(true)
-      // TODO: Replace with a new flow that accepts file content
-      const { quiz } = await generateQuizFromTopic({ topic: `Content of ${topic}` })
-      const quizData = {
-        title: quiz.title,
-        questions: quiz.questions.map(q => ({ ...q, id: crypto.randomUUID() })),
+      const fileContent = await file.text();
+
+      if (type === 'summary') {
+        const result = await summarizeContent({ content: fileContent });
+        const encodedSummary = btoa(JSON.stringify(result));
+        router.push(`/summarization?data=${encodedSummary}`)
+      } else if (type === 'flashcards') {
+        toast({ title: 'Coming Soon!', description: `The "flashcards" generation feature is under development.` })
+        setIsGenerating(false)
+      } else if (type === 'quiz') {
+        const topic = file.name.replace(/\.[^/.]+$/, "") // remove file extension
+        const { quiz } = await generateQuizFromTopic({ topic: `Content of ${topic}\n\n${fileContent}` })
+        const quizData = {
+          title: quiz.title,
+          questions: quiz.questions.map(q => ({ ...q, id: crypto.randomUUID() })),
+        }
+        
+        const encodedQuiz = btoa(JSON.stringify(quizData));
+        router.push(`/create-quiz?ai-generated=${encodedQuiz}`)
       }
-      
-      const encodedQuiz = btoa(JSON.stringify(quizData));
-      router.push(`/create-quiz?ai-generated=${encodedQuiz}`)
     } catch (error) {
-      console.error('Failed to generate quiz:', error)
+      console.error(`Failed to generate ${type}:`, error)
       toast({
         title: 'Generation Failed',
-        description: 'The AI failed to generate a quiz from this file. Please try another one.',
+        description: `The AI failed to generate a ${type} from this file. Please try another one.`,
         variant: 'destructive',
       })
-    } finally {
       setIsGenerating(false)
-    }
+    } 
+    // No finally block, as navigation should happen before we stop generating state
   }
   
   const removeFile = () => {
@@ -147,7 +145,7 @@ export default function AiGeneratorPage() {
               ) : (
                 <p>Drag & drop a file here, or click to select a file</p>
               )}
-               <p className="text-xs mt-2">(PDF, Video, Audio)</p>
+               <p className="text-xs mt-2">(Text-based files, e.g. .txt, .md)</p>
             </div>
           ) : (
             <div className="space-y-6">
@@ -170,7 +168,6 @@ export default function AiGeneratorPage() {
                             description="Get a concise summary of the key points."
                             onClick={() => handleGenerate('summary')}
                             disabled={isGenerating}
-                            comingSoon
                         />
                         <GenerationOptionCard 
                             icon={Layers}

@@ -3,7 +3,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Home, Upload, CreditCard, User as UserIconNav, Trophy, LayoutGrid, BrainCircuit } from 'lucide-react';
+import { Home, Upload, CreditCard, User as UserIconNav, Trophy, LayoutGrid, BrainCircuit, FileText } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Icons } from '@/components/icons';
 import { cn } from '@/lib/utils';
@@ -16,7 +16,7 @@ const navItems = [
   { href: '/quizzes', label: 'Quizzes', icon: LayoutGrid, protected: true },
   { href: '/performance', label: 'Performance', icon: Trophy, protected: true },
   { href: '/ai-generator', label: 'Upload', icon: Upload, protected: true },
-  { href: '/profile', label: 'Profile', icon: UserIconNav, protected: true },
+  { href: '/summarization', label: 'Summary', icon: FileText, protected: true },
 ];
 
 
@@ -49,7 +49,7 @@ const BottomNavItem = ({
   label: string
 }) => {
   const pathname = usePathname()
-  const isActive = pathname === href
+  const isActive = pathname === href || (href === '/ai-generator' && pathname.startsWith('/summarization'))
   return (
     <Link href={href} className="flex flex-col items-center gap-1 flex-1">
       <div
@@ -77,6 +77,7 @@ function BottomNav() {
 
     const filteredNavItems = navItems.filter(item => {
         if (item.protected) {
+          if (item.href === '/summarization') return false // Hide summary from main nav
           return !isUserLoading && user;
         }
         return true;
