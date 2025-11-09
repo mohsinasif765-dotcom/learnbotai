@@ -86,7 +86,7 @@ export default function SummarizationPage() {
     }
 
     if (encodedData) {
-      if (userData && userData.credits < 1) {
+      if (userData && userData.credits < 3) {
         setError("You don't have enough credits to generate a summary. Please purchase more.");
         toast({ title: "Insufficient Credits", description: "Please purchase more credits to generate summaries.", variant: "destructive"})
         router.push('/billing')
@@ -106,10 +106,10 @@ export default function SummarizationPage() {
         // Deduct credit
         if (userDocRef && userData) {
           updateDocumentNonBlocking(userDocRef, { 
-            credits: Math.max(0, userData.credits - 1),
+            credits: Math.max(0, userData.credits - 3),
             lastModified: serverTimestamp()
           })
-          toast({ title: 'Credit Used', description: '1 credit has been deducted for the summary generation.'})
+          toast({ title: 'Credits Used', description: '3 credits have been deducted for the summary generation.'})
         }
         
         // Redirect to a clean URL with the ID
