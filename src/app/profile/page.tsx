@@ -8,11 +8,12 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useLocalStorage } from '@/hooks/use-local-storage';
 import { FlashcardSet, Quiz, Summary } from '@/lib/types';
-import { FileText, HelpCircle, Layers, LogOut, User as UserIcon } from 'lucide-react';
+import { FileText, HelpCircle as HelpCircleIcon, Layers, LogOut, User as UserIcon, Settings, Shield, ChevronsRight } from 'lucide-react';
 import { useAuth } from '@/firebase';
 import { signOut } from 'firebase/auth';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 
 const StatCard = ({
   icon,
@@ -37,6 +38,16 @@ const StatCard = ({
     </CardContent>
   </Card>
 );
+
+const ProfileLink = ({ icon: Icon, label, href = '#' }: { icon: React.ElementType, label: string, href?: string }) => (
+    <Link href={href}>
+        <div className="flex items-center p-3 hover:bg-muted/50 rounded-lg cursor-pointer transition-colors">
+            <Icon className="h-5 w-5 mr-4 text-muted-foreground" />
+            <span className="flex-1 font-medium">{label}</span>
+            <ChevronsRight className="h-4 w-4 text-muted-foreground" />
+        </div>
+    </Link>
+)
 
 export default function ProfilePage() {
   const { user, isUserLoading } = useUser();
@@ -106,7 +117,7 @@ export default function ProfilePage() {
           </CardHeader>
           <CardContent className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <StatCard
-              icon={<HelpCircle className="h-5 w-5" />}
+              icon={<HelpCircleIcon className="h-5 w-5" />}
               title="Quizzes"
               value={quizzes.length}
               color="bg-gradient-to-br from-cyan-400 to-blue-500"
@@ -124,6 +135,17 @@ export default function ProfilePage() {
               color="bg-gradient-to-br from-red-400 to-orange-500"
             />
           </CardContent>
+        </Card>
+
+        <Card>
+            <CardHeader>
+                <CardTitle>Settings & Legal</CardTitle>
+            </CardHeader>
+            <CardContent className='divide-y'>
+                <ProfileLink icon={Settings} label="Settings" />
+                <ProfileLink icon={FileText} label="Terms & Conditions" />
+                <ProfileLink icon={Shield} label="Privacy Policy" />
+            </CardContent>
         </Card>
 
         <div>
