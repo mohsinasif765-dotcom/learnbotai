@@ -1,0 +1,22 @@
+export type QuizQuestion = {
+  id: string;
+  question: string;
+  options: string[];
+  answer: string;
+};
+
+export type Quiz = {
+  id: string;
+  title: string;
+  questions: QuizQuestion[];
+};
+
+export type PerformanceRecord = {
+  id: string;
+  quizId: string;
+  quizTitle: string;
+  score: number;
+  totalQuestions: number;
+  percentage: number;
+  completedAt: string;
+};
