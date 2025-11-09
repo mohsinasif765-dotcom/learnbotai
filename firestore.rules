@@ -13,7 +13,7 @@
  * - User listing is disallowed to protect privacy.
  * - Data consistency between the path and document ID is enforced.
  * - No collaborative features are enabled, so shared access patterns are not used.
- * - Users can only decrease their own credit count, not increase it.
+ * - Users can only decrease their own credit count, not increase it, except for the daily bonus.
  */
 rules_version = '2';
 service cloud.firestore {
@@ -41,8 +41,8 @@ service cloud.firestore {
       
       // Helper function to check if the incoming data is valid for an update.
       function isValidUpdate() {
-        // Allow updating only 'credits' and 'lastModified'.
-        let allowedFields = ['credits', 'lastModified'];
+        // Allow updating only 'credits', 'lastModified', and 'lastCreditAwardedAt'.
+        let allowedFields = ['credits', 'lastModified', 'lastCreditAwardedAt'];
         // Ensure no other fields are being changed except the allowed ones.
         return request.resource.data.keys().hasOnly(resource.data.keys().concat(allowedFields))
                && request.resource.data.id == resource.data.id // ID must be immutable
@@ -51,9 +51,11 @@ service cloud.firestore {
                && request.resource.data.createdAt == resource.data.createdAt; // createdAt is immutable
       }
       
-      // Users can only decrease their credit count, not increase it, unless they are purchasing.
+      // Users can only decrease their credit count, or receive a daily bonus of 10.
       function isCreditUpdateValid() {
-          return request.resource.data.credits <= resource.data.credits;
+          let isSpending = request.resource.data.credits <= resource.data.credits;
+          let isDailyBonus = request.resource.data.credits == resource.data.credits + 10;
+          return isSpending || isDailyBonus;
       }
 
       allow get: if isOwner(userId);

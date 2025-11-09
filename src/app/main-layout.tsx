@@ -7,13 +7,16 @@ import { Home, Upload, CreditCard, User as UserIconNav, Trophy, LayoutGrid, Brai
 import { Button } from '@/components/ui/button';
 import { Icons } from '@/components/icons';
 import { cn } from '@/lib/utils';
-import { useUser } from '@/firebase';
+import { useUser, useFirestore, useMemoFirebase, updateDocumentNonBlocking, useDoc } from '@/firebase';
+import { doc, serverTimestamp } from 'firebase/firestore'
 import { UserMenu } from '@/components/user-menu';
 import { SplashScreen } from '@/components/splash-screen';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { useLocalStorage } from '@/hooks/use-local-storage';
+import { useToast } from '@/hooks/use-toast';
+import { differenceInHours } from 'date-fns';
 
 
 const navItems = [
@@ -243,28 +246,52 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter()
   const [isAppLoading, setIsAppLoading] = React.useState(true);
   const isMobile = useIsMobile();
+  const firestore = useFirestore();
+  const { toast } = useToast();
+
+  const userDocRef = useMemoFirebase(() => user ? doc(firestore, 'users', user.uid) : null, [firestore, user]);
+  const { data: userData } = useDoc(userDocRef);
 
   React.useEffect(() => {
     if (!isUserLoading) {
-      // Simulate app loading time for splash screen
       const timer = setTimeout(() => setIsAppLoading(false), 1500); 
       return () => clearTimeout(timer);
     }
   }, [isUserLoading]);
 
   React.useEffect(() => {
-    if (isAppLoading) return; // Don't run auth checks while app is "loading"
+    if (isAppLoading) return;
 
     const isAuthPage = AUTH_PAGES.includes(pathname);
 
     if (user && isAuthPage) {
-      router.replace('/'); // Redirect logged-in users from auth pages
+      router.replace('/');
     }
 
     if (!user && !isAuthPage && navItems.find(item => item.href === pathname || (item.href !== '/' && pathname.startsWith(item.href)))?.protected) {
-      router.replace('/login'); // Redirect non-logged-in users from protected pages
+      router.replace('/login');
     }
   }, [user, isUserLoading, isAppLoading, pathname, router]);
+
+  React.useEffect(() => {
+    if (userData && userDocRef) {
+      const now = new Date();
+      const lastAwarded = userData.lastCreditAwardedAt ? new Date(userData.lastCreditAwardedAt) : null;
+      
+      if (!lastAwarded || differenceInHours(now, lastAwarded) >= 24) {
+        const newCredits = (userData.credits || 0) + 10;
+        updateDocumentNonBlocking(userDocRef, {
+          credits: newCredits,
+          lastCreditAwardedAt: now.toISOString(),
+        });
+        toast({
+          title: "Daily Bonus!",
+          description: "You've received 10 free credits for today.",
+        });
+      }
+    }
+  }, [userData, userDocRef, toast]);
+
 
   if (isAppLoading || (isUserLoading && !AUTH_PAGES.includes(pathname))) {
     return <SplashScreen />;

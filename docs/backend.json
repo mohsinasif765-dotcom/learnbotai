@@ -32,6 +32,11 @@
           "type": "string",
           "description": "Timestamp indicating when the user document was last modified.",
           "format": "date-time"
+        },
+        "lastCreditAwardedAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the last daily credit was awarded.",
+          "format": "date-time"
         }
       },
       "required": [
