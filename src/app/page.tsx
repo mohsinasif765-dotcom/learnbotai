@@ -79,9 +79,14 @@ export default function DashboardPage() {
   const [quizzes] = useLocalStorage<Quiz[]>('quizzes', [])
   const [flashcardSets] = useLocalStorage<FlashcardSet[]>('flashcardSets', [])
   const [summaries] = useLocalStorage<Summary[]>('summaries', [])
-  const { setTheme } = useTheme()
+  const { theme, setTheme } = useTheme()
   const [greeting, setGreeting] = useState('Welcome back!');
+  const [mounted, setMounted] = useState(false)
 
+  useEffect(() => {
+    setMounted(true)
+  }, [])
+  
   useEffect(() => {
     const hour = new Date().getHours();
     const name = user?.displayName?.split(' ')[0] || '';
@@ -96,6 +101,13 @@ export default function DashboardPage() {
     setGreeting(`${newGreeting}${name ? ', ' + name : ''}!`);
   }, [user]);
 
+  const toggleTheme = () => {
+    setTheme(theme === 'light' ? 'dark' : 'light');
+  };
+
+  if (!mounted) {
+    return null;
+  }
 
   return (
     <div className="flex flex-col min-h-screen bg-background text-foreground">
@@ -105,11 +117,9 @@ export default function DashboardPage() {
           <p className="text-muted-foreground">Let's get learning!</p>
         </div>
         <div className="flex items-center gap-2">
-            <Button variant="ghost" size="icon" onClick={() => setTheme('light')}>
-                <Sun className="h-5 w-5" />
-            </Button>
-            <Button variant="ghost" size="icon" onClick={() => setTheme('dark')}>
-                <Moon className="h-5 w-5" />
+            <Button variant="ghost" size="icon" onClick={toggleTheme}>
+              {theme === 'light' ? <Moon className="h-5 w-5" /> : <Sun className="h-5 w-5" />}
+              <span className="sr-only">Toggle theme</span>
             </Button>
           <Button variant="ghost" size="icon" className="rounded-full relative">
             <Bell className="h-5 w-5" />
