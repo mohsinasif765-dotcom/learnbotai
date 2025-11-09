@@ -75,50 +75,56 @@ export default function SummarizationPage() {
   const handleExport = async () => {
     if (!data) return;
     setIsExporting(true);
-
+  
     const pdfContainer = document.createElement('div');
     pdfContainer.style.position = 'absolute';
     pdfContainer.style.left = '-9999px';
     document.body.appendChild(pdfContainer);
-
+  
     const root = createRoot(pdfContainer);
     root.render(<PDFDocument data={data} />);
-
-    const pdfContentElement = pdfContainer.querySelector('#pdf-content') as HTMLElement;
-    if (!pdfContentElement) {
-        setIsExporting(false);
-        document.body.removeChild(pdfContainer);
-        return;
-    }
-    
+  
     // Give react time to render the component
     await new Promise(resolve => setTimeout(resolve, 500));
-
-    const canvas = await html2canvas(pdfContentElement, { scale: 2 });
+  
+    const pdfContentElement = pdfContainer.querySelector('#pdf-content') as HTMLElement;
+    if (!pdfContentElement) {
+      setIsExporting(false);
+      document.body.removeChild(pdfContainer);
+      return;
+    }
+  
+    const canvas = await html2canvas(pdfContentElement, {
+      scale: 2,
+      useCORS: true,
+      logging: false, 
+      width: pdfContentElement.offsetWidth,
+      height: pdfContentElement.offsetHeight
+    });
+  
     const imgData = canvas.toDataURL('image/png');
     const pdf = new jsPDF('p', 'mm', 'a4');
     const pdfWidth = pdf.internal.pageSize.getWidth();
     const pdfHeight = pdf.internal.pageSize.getHeight();
-    const imgWidth = canvas.width;
-    const imgHeight = canvas.height;
-    const ratio = imgWidth / imgHeight;
-    const imgHeightOnPdf = pdfWidth / ratio;
     
-    let heightLeft = imgHeightOnPdf;
+    const imgWidth = pdfWidth;
+    const imgHeight = (canvas.height * imgWidth) / canvas.width;
+    
+    let heightLeft = imgHeight;
     let position = 0;
-
-    pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, imgHeightOnPdf);
+  
+    pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
     heightLeft -= pdfHeight;
-
+  
     while (heightLeft > 0) {
-      position = heightLeft - imgHeightOnPdf;
+      position = heightLeft - imgHeight;
       pdf.addPage();
-      pdf.addImage(imgData, 'PNG', 0, position, pdfWidth, imgHeightOnPdf);
+      pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
       heightLeft -= pdfHeight;
     }
-    
+  
     pdf.save(`${data.title.replace(/\s/g, '_')}_summary.pdf`);
-
+  
     root.unmount();
     document.body.removeChild(pdfContainer);
     setIsExporting(false);
