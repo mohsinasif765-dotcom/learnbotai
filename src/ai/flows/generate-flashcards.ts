@@ -23,8 +23,8 @@ const GenerateFlashcardsOutputSchema = z.object({
   flashcards: z.array(
     z.object({
       id: z.string().describe('A unique ID for the flashcard.'),
-      front: z.string().describe('The front side of the flashcard, typically a question or a term.'),
-      back: z.string().describe('The back side of the flashcard, typically the answer or definition.'),
+      front: z.string().describe('The front side of the flashcard, which must be a clear and direct question.'),
+      back: z.string().describe('The back side of the flashcard, which must be a comprehensive answer to the question on the front.'),
     })
   ).describe('The array of generated flashcards.'),
 });
@@ -45,22 +45,22 @@ const prompt = ai.definePrompt({
   name: 'generateFlashcardsFromSummaryPrompt',
   input: { schema: FlashcardPromptSchema },
   output: { schema: GenerateFlashcardsOutputSchema },
-  prompt: `You are an expert in creating educational materials. Your task is to generate a set of high-quality, professional flashcards based on the provided summary and topic.
+  prompt: `You are an expert in creating high-quality, professional educational materials. Your task is to generate a set of flashcards based on the provided summary and topic.
 
 Generate exactly {{{count}}} flashcards.
 
-**Analysis of Summary:**
+**Analysis of Content:**
 
-1.  **Use the Summary:** The user has provided a summary of a larger document. Use this summary as the primary source of truth.
-2.  **Expand on Topic:** If the summary is too brief to generate {{{count}}} high-quality flashcards, expand on the general '{{{topic}}}' to create the remaining flashcards. These should be professional, accurate, and create a comprehensive study set for a learner interested in this topic.
-3.  **Focus on Difficulty:** Create flashcards that cover the most difficult, nuanced, or critical concepts. The goal is to challenge the learner.
+1.  **Use the Summary First:** The user has provided a summary of a larger document. Use this summary as the primary source of truth for creating flashcards.
+2.  **Expand on the Topic if Needed:** If the summary is too brief to generate the required {{{count}}} high-quality flashcards, expand on the general '{{{topic}}}' to create the remaining ones. These should be professional, accurate, and create a comprehensive study set.
+3.  **Focus on Difficulty:** Create flashcards that cover the most difficult, nuanced, or critical concepts. The goal is to challenge the learner, not to create trivial or obvious cards.
 
-**Flashcard Requirements:**
+**Strict Flashcard Requirements:**
 
-*   Each flashcard must have a unique ID, a 'front' (question/term), and a 'back' (answer/definition).
-*   The questions should be clear and concise.
-*   The answers should be accurate and informative.
-*   Do not create trivial or obvious flashcards. Focus on information that would be valuable for someone studying the topic.
+*   **Front is a Question:** The 'front' of each card MUST be a clear, well-formed question. Do not use a term or a statement.
+*   **Back is an Answer:** The 'back' of each card MUST be a comprehensive and informative answer that directly and fully addresses the question on the front.
+*   **Balance and Detail:** Avoid creating imbalanced cards. The answer on the back should generally be as detailed as, or more detailed than, the question on the front. Do not create flashcards with long questions and very short answers.
+*   **Unique ID:** Each flashcard must have a unique ID.
 
 **Content to Use:**
 Topic: {{{topic}}}
@@ -76,7 +76,7 @@ const generateFlashcardsFlow = ai.defineFlow(
     outputSchema: GenerateFlashcardsOutputSchema,
   },
   async (input) => {
-    // Step 1: Summarize the content to reduce token usage.
+    // Step 1: Summarize the content to reduce token usage and focus on key info.
     const summaryResult = await summarizeContent({ content: input.content });
     const contentSummary = `Title: ${summaryResult.title}. Summary: ${summaryResult.summary}. Key Points: ${summaryResult.keyPoints.join(', ')}`;
     
