@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Icons } from '@/components/icons';
 import { cn } from '@/lib/utils';
 import { useUser } from '@/firebase';
-import { UserMenu } from './user-menu';
+import { UserMenu } from '@/components/user-menu';
 
 
 const navItems = [
