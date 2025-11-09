@@ -40,3 +40,12 @@ export type Summary = {
   keyPoints: string[];
   createdAt: string;
 };
+
+export type Notification = {
+  id: string;
+  title: string;
+  description: string;
+  createdAt: string;
+  read: boolean;
+  link?: string;
+};

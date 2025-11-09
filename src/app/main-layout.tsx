@@ -3,7 +3,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Home, Upload, CreditCard, User as UserIconNav, Trophy, LayoutGrid, BrainCircuit, FileText, HelpCircle } from 'lucide-react';
+import { Home, Upload, CreditCard, User as UserIconNav, Trophy, LayoutGrid, BrainCircuit, FileText, HelpCircle, Bell } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Icons } from '@/components/icons';
 import { cn } from '@/lib/utils';
@@ -19,7 +19,7 @@ const navItems = [
   { href: '/performance', label: 'Performance', icon: Trophy, protected: true },
 ];
 
-const mainAppRoutes = ['/', '/library', '/performance', '/ai-generator', '/create-quiz-from-topic', '/profile'];
+const mainAppRoutes = ['/', '/library', '/performance', '/ai-generator', '/create-quiz-from-topic', '/profile', '/notifications'];
 
 
 function PageHeader() {

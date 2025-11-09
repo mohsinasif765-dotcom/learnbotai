@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
@@ -11,11 +11,13 @@ import { useToast } from '@/hooks/use-toast';
 import { generateFlashcards } from '@/ai/flows/generate-flashcards';
 import { Layers, Loader2 } from 'lucide-react';
 import { FlashcardSet } from '@/lib/types';
+import { useNotifications } from '@/hooks/use-notifications';
 
 export default function GenerateFlashcardsPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { toast } = useToast();
+  const { addNotification } = useNotifications();
 
   const [fileContent] = useLocalStorage<string | null>('fileContentForGeneration', null);
   const [flashcardSets, setFlashcardSets] = useLocalStorage<FlashcardSet[]>('flashcardSets', []);
@@ -37,6 +39,11 @@ export default function GenerateFlashcardsPage() {
     }
 
     setIsGenerating(true);
+    toast({
+      title: "Generation in Progress",
+      description: "You can navigate away, we'll notify you upon completion."
+    });
+
     try {
       const result = await generateFlashcards({
         content: fileContent,
@@ -51,6 +58,13 @@ export default function GenerateFlashcardsPage() {
       };
 
       setFlashcardSets((prev) => [...prev, newSet]);
+
+      addNotification({
+        title: 'Flashcards Ready!',
+        description: `Your set of ${result.flashcards.length} flashcards for "${topic}" is complete.`,
+        link: `/flashcards/${newSet.id}`
+      });
+
       toast({
         title: 'Success!',
         description: `${result.flashcards.length} flashcards have been generated.`,

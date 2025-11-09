@@ -12,10 +12,12 @@ import { generateQuizFromTopic } from '@/ai/flows/generate-quiz-from-topic';
 import { HelpCircle, Loader2 } from 'lucide-react';
 import { Quiz } from '@/lib/types';
 import { Input } from '@/components/ui/input';
+import { useNotifications } from '@/hooks/use-notifications';
 
 export default function GenerateQuizFromTopicPage() {
   const router = useRouter();
   const { toast } = useToast();
+  const { addNotification } = useNotifications();
 
   const [quizzes, setQuizzes] = useLocalStorage<Quiz[]>('quizzes', []);
   
@@ -34,6 +36,11 @@ export default function GenerateQuizFromTopicPage() {
     }
 
     setIsGenerating(true);
+    toast({
+      title: "Generation in Progress",
+      description: "You can navigate away, we'll notify you upon completion."
+    });
+
     try {
       const result = await generateQuizFromTopic({
         topic: topic,
@@ -48,6 +55,12 @@ export default function GenerateQuizFromTopicPage() {
 
       const newQuiz: Quiz = { ...newQuizData };
       setQuizzes((prev) => [...prev, newQuiz]);
+
+      addNotification({
+        title: 'Quiz Ready!',
+        description: `Your quiz "${result.quiz.title}" with ${result.quiz.questions.length} questions is complete.`,
+        link: `/library/quizzes/${newQuiz.id}/details`
+      });
 
       toast({
         title: 'Success!',
@@ -64,7 +77,9 @@ export default function GenerateQuizFromTopicPage() {
         variant: 'destructive',
       });
     } finally {
-        setIsGenerating(false);
+        if (isGenerating) {
+            setIsGenerating(false);
+        }
     }
   };
 

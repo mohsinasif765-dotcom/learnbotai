@@ -30,6 +30,7 @@ import { cn } from '@/lib/utils'
 import { usePathname } from 'next/navigation'
 import { useTheme } from 'next-themes'
 import { useEffect, useState } from 'react'
+import { useNotifications } from '@/hooks/use-notifications'
 
 const StatCard = ({
   icon,
@@ -79,9 +80,12 @@ export default function DashboardPage() {
   const [quizzes] = useLocalStorage<Quiz[]>('quizzes', [])
   const [flashcardSets] = useLocalStorage<FlashcardSet[]>('flashcardSets', [])
   const [summaries] = useLocalStorage<Summary[]>('summaries', [])
+  const { notifications } = useNotifications();
   const { theme, setTheme } = useTheme()
   const [greeting, setGreeting] = useState('Welcome back!');
   const [mounted, setMounted] = useState(false)
+
+  const unreadCount = notifications.filter(n => !n.read).length;
 
   useEffect(() => {
     setMounted(true)
@@ -121,9 +125,11 @@ export default function DashboardPage() {
               {theme === 'light' ? <Moon className="h-5 w-5" /> : <Sun className="h-5 w-5" />}
               <span className="sr-only">Toggle theme</span>
             </Button>
-          <Button variant="ghost" size="icon" className="rounded-full relative">
-            <Bell className="h-5 w-5" />
-            <div className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full border-2 border-background"></div>
+          <Button variant="ghost" size="icon" className="rounded-full relative" asChild>
+            <Link href="/notifications">
+              <Bell className="h-5 w-5" />
+              {unreadCount > 0 && <div className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full border-2 border-background"></div>}
+            </Link>
           </Button>
           <Link href="/profile" passHref>
             <Button variant="ghost" size="icon" className="rounded-full">
