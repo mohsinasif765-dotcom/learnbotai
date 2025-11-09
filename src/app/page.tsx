@@ -60,12 +60,14 @@ const FormatCard = ({
   icon,
   title,
   color,
+  disabled = false,
 }: {
   icon: React.ReactNode
   title: string
   color: string
+  disabled?: boolean,
 }) => (
-  <div className="flex flex-col items-center gap-2">
+  <div className={cn("flex flex-col items-center gap-2", disabled && "opacity-50")}>
     <div
       className={`w-20 h-16 rounded-2xl flex items-center justify-center ${color}`}
     >
@@ -211,18 +213,20 @@ export default function DashboardPage() {
           <div className="grid grid-cols-3 gap-4">
             <FormatCard
               icon={<File className="text-white" size={32} />}
-              title="PDF"
+              title="Text/PDF"
               color="bg-gradient-to-br from-red-400 to-orange-500"
             />
             <FormatCard
               icon={<Video className="text-white" size={32} />}
-              title="Video"
+              title="Video (Soon)"
               color="bg-gradient-to-br from-cyan-400 to-blue-500"
+              disabled
             />
             <FormatCard
               icon={<Music className="text-white" size={32} />}
-              title="Audio"
+              title="Audio (Soon)"
               color="bg-gradient-to-br from-pink-400 to-purple-500"
+              disabled
             />
           </div>
         </div>
@@ -230,3 +234,5 @@ export default function DashboardPage() {
     </div>
   )
 }
+
+    

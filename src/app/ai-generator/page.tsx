@@ -3,7 +3,7 @@
 import { useState, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { Bot, Loader2, UploadCloud, File as FileIcon, X, HelpCircle, Layers, FileText, Type } from 'lucide-react'
+import { Bot, Loader2, UploadCloud, File as FileIcon, X, HelpCircle, Layers, FileText, Type, Video, Music } from 'lucide-react'
 import { summarizeContent } from '@/ai/flows/summarize-content'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -61,10 +61,22 @@ export default function AiGeneratorPage() {
 
   const onDrop = useCallback((acceptedFiles: File[]) => {
     if (acceptedFiles.length > 0) {
-      setFile(acceptedFiles[0]);
+      const selectedFile = acceptedFiles[0];
+      
+      // For non-text files, we can't process them yet.
+      if (!selectedFile.type.startsWith('text/')) {
+        toast({
+          title: "File Type Not Supported Yet",
+          description: `Processing for ${selectedFile.type} files is coming soon.`,
+          variant: "destructive"
+        })
+        return;
+      }
+
+      setFile(selectedFile);
       toast({
         title: "File Selected",
-        description: `${acceptedFiles[0].name}`,
+        description: `${selectedFile.name}`,
       })
     }
   }, [toast]);
@@ -75,7 +87,9 @@ export default function AiGeneratorPage() {
     accept: {
       'text/plain': ['.txt'],
       'text/markdown': ['.md'],
-      'application/pdf': ['.pdf'], // Note: PDF processing needs server-side logic
+      'application/pdf': ['.pdf'],
+      'video/*': ['.mp4', '.mov', '.avi'],
+      'audio/*': ['.mp3', '.wav', '.m4a']
     }
   });
   
@@ -121,6 +135,15 @@ export default function AiGeneratorPage() {
     setFile(null);
   }
 
+  const getFileIcon = (fileType: string | undefined) => {
+    if (!fileType) return FileIcon;
+    if (fileType.startsWith('video/')) return Video;
+    if (fileType.startsWith('audio/')) return Music;
+    return FileIcon;
+  }
+
+  const FileDisplayIcon = getFileIcon(file?.type);
+
   return (
     <div className="container mx-auto max-w-4xl py-8 md:py-12">
       <div className="space-y-4 text-center">
@@ -154,17 +177,17 @@ export default function AiGeneratorPage() {
                   <input {...getInputProps()} />
                   <UploadCloud className="h-8 w-8 mb-2"/>
                   {isDragActive ? (
-                    <p>Drop the file here ...</p>
+                    <p>Drop a file here ...</p>
                   ) : (
                     <p>Drag & drop a file here, or click to select a file</p>
                   )}
-                  <p className="text-xs mt-2">(Text-based files, e.g. .txt, .md)</p>
+                  <p className="text-xs mt-2">(.txt, .md, .pdf, .mp4, .mp3, etc.)</p>
                 </div>
               ) : (
                 <div className="space-y-6">
                     <div className="flex items-center justify-between p-4 border rounded-lg bg-muted/30">
                       <div className='flex items-center gap-3'>
-                        <FileIcon className="h-6 w-6 text-primary"/>
+                        <FileDisplayIcon className="h-6 w-6 text-primary"/>
                         <span className="font-medium truncate">{file.name}</span>
                       </div>
                       <Button variant="ghost" size="icon" onClick={removeFile} disabled={isGenerating}>
@@ -215,8 +238,8 @@ export default function AiGeneratorPage() {
                 <div className='flex items-center gap-4'>
                     <Type className="h-8 w-8 text-primary" />
                     <div>
-                        <CardTitle>From a Topic</CardTitle>
-                        <CardDescription>Just provide a topic and let the AI do the rest.</CardDescription>
+                        <CardTitle>From a Topic or Media</CardTitle>
+                        <CardDescription>Just provide a topic or media and let the AI do the rest.</CardDescription>
                     </div>
                 </div>
             </CardHeader>
@@ -229,17 +252,17 @@ export default function AiGeneratorPage() {
                         asLink={true}
                         href="/create-quiz-from-topic"
                     />
-                    <GenerationOptionCard 
-                        icon={Layers}
-                        title="Flashcards from Topic"
-                        description="Generate flashcards by simply providing a topic."
+                     <GenerationOptionCard 
+                        icon={Video}
+                        title="Quiz from Video"
+                        description="Upload a video and generate a quiz."
                         comingSoon
                         disabled
                     />
                     <GenerationOptionCard 
-                        icon={FileText}
-                        title="Essay from Topic"
-                        description="Generate an essay by simply providing a topic."
+                        icon={Music}
+                        title="Quiz from Audio"
+                        description="Upload audio and generate a quiz."
                         comingSoon
                         disabled
                     />
@@ -250,3 +273,5 @@ export default function AiGeneratorPage() {
     </div>
   )
 }
+
+    
