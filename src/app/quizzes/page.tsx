@@ -120,9 +120,9 @@ export default function QuizzesPage() {
                   </CardContent>
                   <CardFooter>
                     <Button asChild className="w-full">
-                      <Link href={`/quizzes/${quiz.id}`}>
+                      <Link href={`/quizzes/${quiz.id}/details`}>
                         <Play className="mr-2 h-4 w-4" />
-                        Start Quiz
+                        View Quiz
                       </Link>
                     </Button>
                   </CardFooter>
