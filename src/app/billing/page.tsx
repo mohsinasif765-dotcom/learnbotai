@@ -4,7 +4,7 @@ import { useUser, useDoc, useMemoFirebase } from '@/firebase';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Check, CreditCard, Gem, Loader2, Sparkles, Zap } from 'lucide-react';
+import { Check, CreditCard, Gem, Loader2, Sparkles, Zap, Rocket } from 'lucide-react';
 import { useFirestore } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -22,29 +22,37 @@ import { Progress } from '@/components/ui/progress';
 
 const plans = [
     {
-        name: 'Hobbyist',
-        price: '$10',
-        credits: 500,
+        name: 'Starter',
+        price: '$9.99',
+        credits: 1000,
         description: 'Perfect for getting started and occasional use.',
-        features: ['500 credits', 'Standard access'],
+        features: ['1,000 credits', 'Standard access'],
         icon: Sparkles
     },
     {
         name: 'Student',
-        price: '$25',
-        credits: 1500,
+        price: '$19.99',
+        credits: 2500,
         description: 'Ideal for students and frequent learners.',
-        features: ['1500 credits', 'Standard access', 'Priority support'],
+        features: ['2,500 credits', 'Standard access', 'Priority support'],
         popular: true,
         icon: Zap
     },
     {
         name: 'Pro',
-        price: '$50',
+        price: '$32.99',
         credits: 5000,
         description: 'For power users and professionals.',
-        features: ['5000 credits', 'Priority access', 'Dedicated support'],
+        features: ['5,000 credits', 'Priority access', 'Dedicated support'],
         icon: Gem
+    },
+    {
+        name: 'Power User',
+        price: '$49.99',
+        credits: 10000,
+        description: 'For heavy-duty usage and large projects.',
+        features: ['10,000 credits', 'Highest priority', '24/7 support'],
+        icon: Rocket
     }
 ];
 
@@ -118,7 +126,7 @@ export default function BillingPage() {
                             <CardTitle>Credit Plans</CardTitle>
                             <CardDescription>Choose a package that fits your needs. Credits never expire.</CardDescription>
                         </CardHeader>
-                        <CardContent className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <CardContent className="grid md:grid-cols-2 gap-6">
                             {plans.map((plan) => (
                                 <Card key={plan.name} className={`flex flex-col ${plan.popular ? 'border-primary shadow-lg' : ''}`}>
                                     {plan.popular && (
@@ -131,7 +139,7 @@ export default function BillingPage() {
                                         <CardTitle>{plan.name}</CardTitle>
                                         <div className="flex items-baseline gap-2">
                                             <p className="text-3xl font-bold">{plan.price}</p>
-                                            <span className='text-muted-foreground'>/ {plan.credits} credits</span>
+                                            <span className='text-muted-foreground'>/ {plan.credits.toLocaleString()} credits</span>
                                         </div>
                                         <CardDescription>{plan.description}</CardDescription>
                                     </CardHeader>
