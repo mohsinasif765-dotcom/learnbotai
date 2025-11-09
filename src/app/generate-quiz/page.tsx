@@ -57,8 +57,7 @@ export default function GenerateQuizPage() {
         description: `A quiz with ${result.quiz.questions.length} questions has been generated.`,
       });
 
-      const encodedQuiz = btoa(JSON.stringify(newQuizData));
-      router.push(`/create-quiz?ai-generated=${encodedQuiz}`);
+      router.push(`/quizzes/${newQuiz.id}/details`);
 
     } catch (error) {
       console.error('Failed to generate quiz:', error);
