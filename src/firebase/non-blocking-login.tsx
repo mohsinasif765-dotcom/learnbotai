@@ -24,6 +24,10 @@ export function initiateEmailSignUp(authInstance: Auth, email: string, password:
 /** Initiate email/password sign-in (non-blocking). */
 export function initiateEmailSignIn(authInstance: Auth, email: string, password: string): void {
   // CRITICAL: Call signInWithEmailAndPassword directly. Do NOT use 'await signInWithEmailAndPassword(...)'.
-  signInWithEmailAndPassword(authInstance, email, password);
+  signInWithEmailAndPassword(authInstance, email, password).catch((error) => {
+    // Re-throw the error so it can be caught by local error handlers (e.g., in a form submission).
+    // This prevents unhandled promise rejections.
+    throw error;
+  });
   // Code continues immediately. Auth state change is handled by onAuthStateChanged listener.
 }
