@@ -4,7 +4,7 @@ import { useUser, useDoc, useMemoFirebase } from '@/firebase';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Check, CreditCard, Gem, Loader2, Sparkles, Zap, Rocket } from 'lucide-react';
+import { Check, CreditCard, Gem, Loader2, Sparkles, Zap, Rocket, Gift } from 'lucide-react';
 import { useFirestore } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -21,6 +21,15 @@ import { format } from 'date-fns';
 import { Progress } from '@/components/ui/progress';
 
 const plans = [
+     {
+        name: 'Free',
+        price: '$0',
+        credits: '10 / day',
+        description: 'Get a daily bonus to keep learning.',
+        features: ['10 free credits daily', 'Basic access'],
+        icon: Gift,
+        isFree: true
+    },
     {
         name: 'Hobbyist',
         price: '$3.99',
@@ -139,7 +148,7 @@ export default function BillingPage() {
                                         <CardTitle>{plan.name}</CardTitle>
                                         <div className="flex items-baseline gap-2">
                                             <p className="text-3xl font-bold">{plan.price}</p>
-                                            <span className='text-muted-foreground'>/ {plan.credits.toLocaleString()} credits</span>
+                                            {!plan.isFree && <span className='text-muted-foreground'>/ {typeof plan.credits === 'number' ? plan.credits.toLocaleString() : plan.credits} credits</span>}
                                         </div>
                                         <CardDescription>{plan.description}</CardDescription>
                                     </CardHeader>
@@ -158,8 +167,9 @@ export default function BillingPage() {
                                             className="w-full"
                                             variant={plan.popular ? 'default' : 'secondary'}
                                             onClick={() => handlePurchase(plan.name)}
+                                            disabled={plan.isFree}
                                         >
-                                            Purchase Plan
+                                            {plan.isFree ? 'Your Daily Plan' : 'Purchase Plan'}
                                         </Button>
                                     </CardFooter>
                                 </Card>
