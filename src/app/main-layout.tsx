@@ -19,7 +19,7 @@ const navItems = [
   { href: '/performance', label: 'Performance', icon: Trophy, protected: true },
 ];
 
-const mainAppRoutes = ['/', '/library', '/performance', '/ai-generator', '/create-quiz-from-topic', '/profile', '/notifications'];
+const mainAppRoutes = ['/', '/library', '/performance', '/ai-generator', '/create-quiz-from-topic', '/profile', '/notifications', '/settings'];
 
 
 function PageHeader() {
@@ -57,6 +57,7 @@ const BottomNavItem = ({
   const isActive = pathname === href || 
                    (href === '/library' && pathname.startsWith('/library')) ||
                    (href === '/profile' && pathname.startsWith('/profile')) ||
+                   (href === '/settings' && pathname.startsWith('/settings')) ||
                    (href === '/ai-generator' && (pathname.startsWith('/summarization') || pathname.startsWith('/generate-quiz') || pathname.startsWith('/generate-flashcards') || pathname.startsWith('/create-quiz-from-topic')))
   return (
     <Link href={href} className="flex flex-col items-center gap-1 flex-1">

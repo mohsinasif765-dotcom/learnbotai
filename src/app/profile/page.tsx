@@ -142,7 +142,7 @@ export default function ProfilePage() {
                 <CardTitle>Settings & Legal</CardTitle>
             </CardHeader>
             <CardContent className='divide-y'>
-                <ProfileLink icon={Settings} label="Settings" />
+                <ProfileLink icon={Settings} label="Settings" href="/settings" />
                 <ProfileLink icon={FileText} label="Terms & Conditions" />
                 <ProfileLink icon={Shield} label="Privacy Policy" />
             </CardContent>
