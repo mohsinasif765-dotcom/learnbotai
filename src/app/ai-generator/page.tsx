@@ -84,13 +84,6 @@ export default function AiGeneratorPage() {
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
     multiple: false,
-    accept: {
-      'text/plain': ['.txt'],
-      'text/markdown': ['.md'],
-      'application/pdf': ['.pdf'],
-      'video/*': ['.mp4', '.mov', '.avi'],
-      'audio/*': ['.mp3', '.wav', '.m4a']
-    }
   });
   
   const handleGenerate = async (type: 'quiz' | 'summary' | 'flashcards') => {
@@ -181,7 +174,7 @@ export default function AiGeneratorPage() {
                   ) : (
                     <p>Drag & drop a file here, or click to select a file</p>
                   )}
-                  <p className="text-xs mt-2">(.txt, .md, .pdf, .mp4, .mp3, etc.)</p>
+                  <p className="text-xs mt-2">(Any file type supported)</p>
                 </div>
               ) : (
                 <div className="space-y-6">
@@ -273,5 +266,3 @@ export default function AiGeneratorPage() {
     </div>
   )
 }
-
-    
