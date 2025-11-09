@@ -3,7 +3,6 @@
 import { useState, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import { Bot, Loader2, UploadCloud, File as FileIcon, X, HelpCircle, Layers, FileText } from 'lucide-react'
-import { generateQuizFromTopic } from '@/ai/flows/generate-quiz-from-topic'
 import { summarizeContent } from '@/ai/flows/summarize-content'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -80,6 +79,7 @@ export default function AiGeneratorPage() {
     
     try {
       const fileContent = await file.text();
+      const topic = file.name.replace(/\.[^/.]+$/, "");
 
       if (type === 'summary') {
         const result = await summarizeContent({ content: fileContent });
@@ -87,29 +87,21 @@ export default function AiGeneratorPage() {
         router.push(`/summarization?data=${encodedSummary}`)
       } else if (type === 'flashcards') {
         setFileContentForGeneration(fileContent);
-        const topic = file.name.replace(/\.[^/.]+$/, "");
         router.push(`/generate-flashcards?topic=${encodeURIComponent(topic)}`);
       } else if (type === 'quiz') {
-        const topic = file.name.replace(/\.[^/.]+$/, "") // remove file extension
-        const { quiz } = await generateQuizFromTopic({ topic: `Content of ${topic}\n\n${fileContent}` })
-        const quizData = {
-          title: quiz.title,
-          questions: quiz.questions.map(q => ({ ...q, id: crypto.randomUUID() })),
-        }
-        
-        const encodedQuiz = btoa(JSON.stringify(quizData));
-        router.push(`/create-quiz?ai-generated=${encodedQuiz}`)
+        setFileContentForGeneration(fileContent);
+        router.push(`/generate-quiz?topic=${encodeURIComponent(topic)}`);
       }
     } catch (error) {
       console.error(`Failed to generate ${type}:`, error)
       toast({
         title: 'Generation Failed',
-        description: `The AI failed to generate a ${type} from this file. Please try another one.`,
+        description: `An error occurred while preparing for generation. Please try again.`,
         variant: 'destructive',
       })
     } finally {
       // For summary, navigation happens, so we don't want to turn off loading state here
-      if (type !== 'summary') {
+      if (type !== 'summary' && type !== 'flashcards' && type !== 'quiz') {
         setIsGenerating(false)
       }
     }
@@ -194,7 +186,7 @@ export default function AiGeneratorPage() {
                 {isGenerating && (
                     <div className="flex items-center justify-center gap-2 text-muted-foreground">
                         <Loader2 className="h-5 w-5 animate-spin" />
-                        <span>Generating... please wait.</span>
+                        <span>Preparing for generation...</span>
                     </div>
                 )}
             </div>
