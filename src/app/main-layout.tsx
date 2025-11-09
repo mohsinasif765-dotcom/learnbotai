@@ -3,7 +3,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Home, Upload, CreditCard, User as UserIconNav, Trophy, LayoutGrid, BrainCircuit, FileText } from 'lucide-react';
+import { Home, Upload, CreditCard, User as UserIconNav, Trophy, LayoutGrid, BrainCircuit, FileText, HelpCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Icons } from '@/components/icons';
 import { cn } from '@/lib/utils';
@@ -18,7 +18,7 @@ const navItems = [
   { href: '/ai-generator', label: 'Create', icon: Upload, protected: true },
 ];
 
-const mainAppRoutes = ['/', '/library', '/performance', '/ai-generator'];
+const mainAppRoutes = ['/', '/library', '/performance', '/ai-generator', '/create-quiz-from-topic'];
 
 
 function PageHeader() {
@@ -53,7 +53,9 @@ const BottomNavItem = ({
   label: string
 }) => {
   const pathname = usePathname()
-  const isActive = pathname === href || (href === '/library' && pathname.startsWith('/library')) || (href === '/ai-generator' && (pathname.startsWith('/summarization') || pathname.startsWith('/generate-quiz') || pathname.startsWith('/generate-flashcards')))
+  const isActive = pathname === href || 
+                   (href === '/library' && pathname.startsWith('/library')) || 
+                   (href === '/ai-generator' && (pathname.startsWith('/summarization') || pathname.startsWith('/generate-quiz') || pathname.startsWith('/generate-flashcards') || pathname.startsWith('/create-quiz-from-topic')))
   return (
     <Link href={href} className="flex flex-col items-center gap-1 flex-1">
       <div
