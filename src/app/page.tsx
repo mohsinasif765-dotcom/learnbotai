@@ -11,10 +11,9 @@ import {
   User,
   History,
   Bell,
-  BarChart2,
   LayoutGrid,
   Home,
-  CreditCard,
+  Trophy,
 } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -68,39 +67,6 @@ const FormatCard = ({
   </div>
 )
 
-const BottomNavItem = ({
-  href,
-  icon,
-  label,
-}: {
-  href: string
-  icon: React.ReactNode
-  label: string
-}) => {
-  const pathname = usePathname()
-  const isActive = pathname === href
-  return (
-    <Link href={href} className="flex flex-col items-center gap-1">
-      <div
-        className={cn(
-          'p-3 rounded-lg',
-          isActive ? 'bg-primary/10' : 'bg-transparent'
-        )}
-      >
-        {icon}
-      </div>
-      <span
-        className={cn(
-          'text-xs',
-          isActive ? 'text-primary font-bold' : 'text-muted-foreground'
-        )}
-      >
-        {label}
-      </span>
-    </Link>
-  )
-}
-
 export default function DashboardPage() {
   const { user } = useUser()
   const [performanceHistory] = useLocalStorage<PerformanceRecord[]>(
@@ -122,7 +88,7 @@ export default function DashboardPage() {
   )
 
   return (
-    <div className="flex flex-col min-h-screen bg-background text-foreground pb-24 md:pb-0">
+    <div className="flex flex-col min-h-screen bg-background text-foreground">
       <header className="p-4 flex justify-between items-center">
         <div>
           <h1 className="text-2xl font-bold">Dashboard</h1>
@@ -136,8 +102,8 @@ export default function DashboardPage() {
             <Bell className="h-5 w-5" />
             <div className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full border-2 border-background"></div>
           </Button>
-          <Button variant="ghost" size="icon" className="rounded-full">
-            <User className="h-5 w-5" />
+          <Button variant="ghost" size="icon" className="rounded-full" asChild>
+            <Link href="/profile"><User className="h-5 w-5" /></Link>
           </Button>
         </div>
       </header>
@@ -176,9 +142,12 @@ export default function DashboardPage() {
             <Button
               size="lg"
               className="w-full bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white"
+              asChild
             >
-              <Upload className="mr-2" />
-              Upload Content
+              <Link href="/ai-generator">
+                <Upload className="mr-2" />
+                Upload Content
+              </Link>
             </Button>
           </CardContent>
         </Card>
@@ -204,15 +173,6 @@ export default function DashboardPage() {
           </div>
         </div>
       </main>
-
-      <footer className="fixed bottom-0 left-0 right-0 bg-background/80 backdrop-blur-sm border-t p-2 md:hidden">
-        <div className="flex justify-around items-center">
-          <BottomNavItem href="/" icon={<Home />} label="Home" />
-          <BottomNavItem href="/ai-generator" icon={<Upload />} label="Upload" />
-          <BottomNavItem href="/performance" icon={<BarChart2 />} label="Billing" />
-          <BottomNavItem href="/quizzes" icon={<User />} label="Profile" />
-        </div>
-      </footer>
     </div>
   )
 }
