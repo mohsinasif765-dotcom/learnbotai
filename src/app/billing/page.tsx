@@ -31,7 +31,7 @@ const plans = [
     },
     {
         name: 'Student',
-        price: '$19.99',
+        price: '$8.99',
         credits: 2500,
         description: 'For students and frequent learners.',
         features: ['2,500 credits', 'Priority access', 'Priority support'],
