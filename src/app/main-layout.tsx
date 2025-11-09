@@ -9,6 +9,7 @@ import { Icons } from '@/components/icons';
 import { cn } from '@/lib/utils';
 import { useUser } from '@/firebase';
 import { UserMenu } from '@/components/user-menu';
+import { SplashScreen } from '@/components/splash-screen';
 
 
 const navItems = [
@@ -110,9 +111,18 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
   const { user, isUserLoading } = useUser()
   const pathname = usePathname()
   const router = useRouter()
+  const [isAppLoading, setIsAppLoading] = React.useState(true);
 
   React.useEffect(() => {
-    if (isUserLoading) return; // Wait until user is loaded
+    if (!isUserLoading) {
+      // Simulate app loading time for splash screen
+      const timer = setTimeout(() => setIsAppLoading(false), 1500); 
+      return () => clearTimeout(timer);
+    }
+  }, [isUserLoading]);
+
+  React.useEffect(() => {
+    if (isAppLoading) return; // Don't run auth checks while app is "loading"
 
     const isAuthPage = AUTH_PAGES.includes(pathname);
 
@@ -123,19 +133,15 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
     if (!user && !isAuthPage && navItems.find(item => item.href === pathname || pathname.startsWith(item.href + '/'))?.protected) {
       router.replace('/login'); // Redirect non-logged-in users from protected pages
     }
-  }, [user, isUserLoading, pathname, router]);
+  }, [user, isUserLoading, isAppLoading, pathname, router]);
+
+  if (isAppLoading || (isUserLoading && !AUTH_PAGES.includes(pathname))) {
+    return <SplashScreen />;
+  }
 
   const isAuthPage = AUTH_PAGES.includes(pathname);
   if (isAuthPage) {
     return <>{children}</>;
-  }
-
-  if (isUserLoading) {
-      return (
-          <div className="flex h-screen items-center justify-center">
-              <BrainCircuit className="h-12 w-12 animate-pulse text-primary" />
-          </div>
-      )
   }
 
   const showBottomNav = mainAppRoutes.includes(pathname);

@@ -4,6 +4,7 @@ import { MainLayout } from '@/app/main-layout';
 import { Toaster } from '@/components/ui/toaster';
 import { FirebaseClientProvider } from '@/firebase';
 import { ThemeProvider } from '@/components/theme-provider';
+import { OnboardingProvider } from '@/components/onboarding-provider';
 
 export const metadata: Metadata = {
   title: 'LearnBot AI',
@@ -37,9 +38,11 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           <FirebaseClientProvider>
-            <MainLayout>
-              {children}
-            </MainLayout>
+            <OnboardingProvider>
+              <MainLayout>
+                {children}
+              </MainLayout>
+            </OnboardingProvider>
           </FirebaseClientProvider>
           <Toaster />
         </ThemeProvider>
