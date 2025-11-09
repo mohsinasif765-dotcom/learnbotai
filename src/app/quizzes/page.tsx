@@ -104,6 +104,12 @@ export default function QuizzesPage() {
                                 Edit
                             </Link>
                           </DropdownMenuItem>
+                          <DropdownMenuItem asChild>
+                            <Link href={`/quizzes/${quiz.id}/export`} className="w-full cursor-pointer">
+                                <Pencil className="mr-2 h-4 w-4" />
+                                Export
+                            </Link>
+                          </DropdownMenuItem>
                           <AlertDialogTrigger asChild>
                             <DropdownMenuItem className="text-destructive focus:text-destructive cursor-pointer">
                                 <Trash className="mr-2 h-4 w-4" />
@@ -120,9 +126,9 @@ export default function QuizzesPage() {
                   </CardContent>
                   <CardFooter>
                     <Button asChild className="w-full">
-                      <Link href={`/quizzes/${quiz.id}/details`}>
+                      <Link href={`/quizzes/${quiz.id}`}>
                         <Play className="mr-2 h-4 w-4" />
-                        View Quiz
+                        Start Quiz
                       </Link>
                     </Button>
                   </CardFooter>

@@ -57,7 +57,7 @@ export default function GenerateQuizPage() {
         description: `A quiz with ${result.quiz.questions.length} questions has been generated.`,
       });
 
-      router.push(`/quizzes/${newQuiz.id}/details`);
+      router.push(`/quizzes/${newQuiz.id}`);
 
     } catch (error) {
       console.error('Failed to generate quiz:', error);
