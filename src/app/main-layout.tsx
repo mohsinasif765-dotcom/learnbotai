@@ -13,12 +13,12 @@ import { UserMenu } from '@/components/user-menu';
 
 const navItems = [
   { href: '/', label: 'Home', icon: Home, protected: false },
+  { href: '/ai-generator', label: 'Create', icon: Upload, protected: true },
   { href: '/library', label: 'Library', icon: LayoutGrid, protected: true },
   { href: '/performance', label: 'Performance', icon: Trophy, protected: true },
-  { href: '/ai-generator', label: 'Create', icon: Upload, protected: true },
 ];
 
-const mainAppRoutes = ['/', '/library', '/performance', '/ai-generator', '/create-quiz-from-topic'];
+const mainAppRoutes = ['/', '/library', '/performance', '/ai-generator', '/create-quiz-from-topic', '/profile'];
 
 
 function PageHeader() {
@@ -54,7 +54,8 @@ const BottomNavItem = ({
 }) => {
   const pathname = usePathname()
   const isActive = pathname === href || 
-                   (href === '/library' && pathname.startsWith('/library')) || 
+                   (href === '/library' && pathname.startsWith('/library')) ||
+                   (href === '/profile' && pathname.startsWith('/profile')) ||
                    (href === '/ai-generator' && (pathname.startsWith('/summarization') || pathname.startsWith('/generate-quiz') || pathname.startsWith('/generate-flashcards') || pathname.startsWith('/create-quiz-from-topic')))
   return (
     <Link href={href} className="flex flex-col items-center gap-1 flex-1">
