@@ -77,6 +77,7 @@ export default function SignupPage() {
         name: data.name,
         email: data.email,
         createdAt: new Date().toISOString(),
+        credits: 10,
       }
       
       setDocumentNonBlocking(userDocRef, userData, { merge: true })

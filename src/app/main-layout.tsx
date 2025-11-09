@@ -21,9 +21,10 @@ const navItems = [
   { href: '/ai-generator', label: 'Create', icon: Upload, protected: true },
   { href: '/library', label: 'Library', icon: LayoutGrid, protected: true },
   { href: '/performance', label: 'Performance', icon: Trophy, protected: true },
+  { href: '/billing', label: 'Billing', icon: CreditCard, protected: true },
 ];
 
-const mainAppRoutes = ['/', '/library', '/performance', '/ai-generator', '/create-quiz-from-topic', '/profile', '/notifications', '/settings'];
+const mainAppRoutes = ['/', '/library', '/performance', '/ai-generator', '/create-quiz-from-topic', '/profile', '/notifications', '/settings', '/billing'];
 
 
 function PageHeader() {
