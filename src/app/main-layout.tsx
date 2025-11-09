@@ -18,13 +18,18 @@ const navItems = [
   { href: '/ai-generator', label: 'Create', icon: Upload, protected: true },
 ];
 
+const mainAppRoutes = ['/', '/library', '/performance', '/ai-generator'];
+
 
 function PageHeader() {
   const pathname = usePathname();
-  const isDashboard = pathname === '/';
+  const isAuthPage = AUTH_PAGES.includes(pathname);
+  const showHeader = !mainAppRoutes.includes(pathname) && !isAuthPage
+
+  if (!showHeader) return null;
   
   return (
-    <header className={cn('sticky top-0 z-20 flex h-14 items-center justify-between gap-4 border-b bg-background/80 px-4 backdrop-blur-sm md:px-6', { 'hidden': isDashboard })}>
+    <header className={cn('sticky top-0 z-20 flex h-14 items-center justify-between gap-4 border-b bg-background/80 px-4 backdrop-blur-sm md:px-6')}>
       <div className="flex items-center gap-2">
         <Link href="/" className="flex items-center gap-2">
           <Icons.logo className="size-6 text-primary" />
@@ -74,7 +79,7 @@ const BottomNavItem = ({
 function BottomNav() {
     const { user, isUserLoading } = useUser();
     const pathname = usePathname();
-    const isDashboard = pathname === '/';
+    const showBottomNav = mainAppRoutes.includes(pathname);
 
     const filteredNavItems = navItems.filter(item => {
         if (item.protected) {
@@ -83,7 +88,7 @@ function BottomNav() {
         return true;
       });
     
-    if (!isDashboard) return null;
+    if (!showBottomNav) return null;
 
     return (
         <footer className="fixed bottom-0 left-0 right-0 bg-background/80 backdrop-blur-sm border-t p-2 z-30">
@@ -130,8 +135,8 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
       )
   }
 
-  const isDashboard = pathname === '/';
-  const mainPadding = isDashboard ? 'pb-20' : 'pb-8';
+  const showBottomNav = mainAppRoutes.includes(pathname);
+  const mainPadding = showBottomNav ? 'pb-24' : 'pb-8';
 
   return (
       <div className="flex flex-col min-h-screen">

@@ -82,16 +82,15 @@ export default function DashboardPage() {
           <p className="text-muted-foreground">Welcome back!</p>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="ghost" size="icon" className="rounded-full" asChild>
-             <Link href="/performance"><History className="h-5 w-5" /></Link>
-          </Button>
           <Button variant="ghost" size="icon" className="rounded-full relative">
             <Bell className="h-5 w-5" />
             <div className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full border-2 border-background"></div>
           </Button>
-          <Button variant="ghost" size="icon" className="rounded-full" asChild>
-            <Link href="/profile"><User className="h-5 w-5" /></Link>
-          </Button>
+          <Link href="/profile" passHref>
+            <Button variant="ghost" size="icon" className="rounded-full">
+              <User className="h-5 w-5" />
+            </Button>
+          </Link>
         </div>
       </header>
 
