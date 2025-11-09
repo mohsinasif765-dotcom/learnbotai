@@ -73,6 +73,8 @@ const BottomNavItem = ({
 
 function BottomNav() {
     const { user, isUserLoading } = useUser();
+    const pathname = usePathname();
+    const isDashboard = pathname === '/';
 
     const filteredNavItems = navItems.filter(item => {
         if (item.protected) {
@@ -80,6 +82,8 @@ function BottomNav() {
         }
         return true;
       });
+    
+    if (!isDashboard) return null;
 
     return (
         <footer className="fixed bottom-0 left-0 right-0 bg-background/80 backdrop-blur-sm border-t p-2 z-30">
@@ -126,10 +130,13 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
       )
   }
 
+  const isDashboard = pathname === '/';
+  const mainPadding = isDashboard ? 'pb-20' : 'pb-8';
+
   return (
       <div className="flex flex-col min-h-screen">
         <PageHeader />
-        <main className='flex-1 pb-20'>
+        <main className={cn('flex-1', mainPadding)}>
           {children}
         </main>
         <BottomNav />
