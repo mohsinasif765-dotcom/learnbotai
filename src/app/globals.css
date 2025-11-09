@@ -2,6 +2,18 @@
 @tailwind components;
 @tailwind utilities;
 
+@keyframes animated-gradient {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
 body {
   font-family: Arial, Helvetica, sans-serif;
 }
@@ -84,5 +96,14 @@ body {
   }
   body {
     @apply bg-background text-foreground;
+    background: linear-gradient(
+      -45deg,
+      hsl(var(--background)),
+      hsl(var(--secondary)),
+      hsl(var(--primary) / 0.1),
+      hsl(var(--accent) / 0.2)
+    );
+    background-size: 400% 400%;
+    animation: animated-gradient 15s ease infinite;
   }
 }
