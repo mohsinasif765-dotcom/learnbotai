@@ -3,7 +3,7 @@
 import { useState, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
-import { Bot, Loader2, UploadCloud, File as FileIcon, X, HelpCircle, Layers, FileText, Type, Video, Music } from 'lucide-react'
+import { Bot, Loader2, UploadCloud, File as FileIcon, X, HelpCircle, Layers, FileText, Type, Video, Music, AlertCircle } from 'lucide-react'
 import { summarizeContent } from '@/ai/flows/summarize-content'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -11,6 +11,7 @@ import { useToast } from '@/hooks/use-toast'
 import { useDropzone } from 'react-dropzone'
 import { cn } from '@/lib/utils'
 import { useLocalStorage } from '@/hooks/use-local-storage'
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 
 const GenerationOptionCard = ({ icon, title, description, onClick, disabled = false, comingSoon = false, asLink = false, href = '#' }: {
   icon: React.ElementType,
@@ -62,17 +63,6 @@ export default function AiGeneratorPage() {
   const onDrop = useCallback((acceptedFiles: File[]) => {
     if (acceptedFiles.length > 0) {
       const selectedFile = acceptedFiles[0];
-      
-      // For non-text files, we can't process them yet.
-      if (!selectedFile.type.startsWith('text/')) {
-        toast({
-          title: "File Type Not Supported Yet",
-          description: `Processing for ${selectedFile.type} files is coming soon.`,
-          variant: "destructive"
-        })
-        return;
-      }
-
       setFile(selectedFile);
       toast({
         title: "File Selected",
@@ -84,18 +74,52 @@ export default function AiGeneratorPage() {
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
     multiple: false,
+    accept: {
+      'text/*': ['.txt', '.md', '.rtf'],
+      'application/pdf': ['.pdf'],
+    }
   });
+
+  const processFileContent = async (file: File): Promise<string> => {
+    if (file.type === 'application/pdf') {
+        const formData = new FormData();
+        formData.append('file', file);
+        const response = await fetch('/api/upload-pdf', {
+            method: 'POST',
+            body: formData,
+        });
+
+        if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.error || 'Failed to parse PDF.');
+        }
+
+        const data = await response.json();
+        return data.text;
+    } else {
+        return file.text();
+    }
+  };
   
   const handleGenerate = async (type: 'quiz' | 'summary' | 'flashcards') => {
     if (!file) {
       toast({ title: 'File required', description: 'Please upload a file first.', variant: 'destructive' })
       return
     }
+
+    if (file.type.startsWith('video/') || file.type.startsWith('audio/')) {
+        toast({
+            variant: "destructive",
+            title: "Unsupported File Type",
+            description: "Video and audio file processing is coming soon!",
+        });
+        return;
+    }
     
     setIsGenerating(true)
     
     try {
-      const fileContent = await file.text();
+      const fileContent = await processFileContent(file);
       const topic = file.name.replace(/\.[^/.]+$/, "");
 
       if (type === 'summary') {
@@ -132,7 +156,8 @@ export default function AiGeneratorPage() {
     if (!fileType) return FileIcon;
     if (fileType.startsWith('video/')) return Video;
     if (fileType.startsWith('audio/')) return Music;
-    return FileIcon;
+    if (fileType === 'application/pdf') return FileIcon;
+    return FileText;
   }
 
   const FileDisplayIcon = getFileIcon(file?.type);
@@ -174,7 +199,7 @@ export default function AiGeneratorPage() {
                   ) : (
                     <p>Drag & drop a file here, or click to select a file</p>
                   )}
-                  <p className="text-xs mt-2">(Any file type supported)</p>
+                  <p className="text-xs mt-2">(Supports .pdf, .txt, .md)</p>
                 </div>
               ) : (
                 <div className="space-y-6">
