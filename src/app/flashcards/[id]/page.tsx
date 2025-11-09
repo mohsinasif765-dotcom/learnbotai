@@ -17,6 +17,7 @@ import {
 import { Loader2, ArrowLeft, ArrowRight, Home } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
+import { useToast } from '@/hooks/use-toast';
 
 const FlashcardCard = ({ flashcard, isFlipped, onClick }: { flashcard: Flashcard; isFlipped: boolean; onClick: () => void }) => {
   return (
@@ -56,6 +57,7 @@ export default function FlashcardSetPage() {
   const [api, setApi] = useState<CarouselApi>()
   const [current, setCurrent] = useState(0)
   const [count, setCount] = useState(0)
+  const { toast } = useToast()
 
 
   useEffect(() => {
