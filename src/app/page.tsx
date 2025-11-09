@@ -16,6 +16,9 @@ import {
   Trophy,
   Layers,
   BrainCircuit,
+  Sun,
+  Moon,
+  Monitor,
 } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -25,6 +28,8 @@ import { PerformanceRecord, Quiz, FlashcardSet, Summary } from '@/lib/types'
 import Link from 'next/link'
 import { cn } from '@/lib/utils'
 import { usePathname } from 'next/navigation'
+import { useTheme } from 'next-themes'
+import { useEffect, useState } from 'react'
 
 const StatCard = ({
   icon,
@@ -74,15 +79,38 @@ export default function DashboardPage() {
   const [quizzes] = useLocalStorage<Quiz[]>('quizzes', [])
   const [flashcardSets] = useLocalStorage<FlashcardSet[]>('flashcardSets', [])
   const [summaries] = useLocalStorage<Summary[]>('summaries', [])
+  const { setTheme } = useTheme()
+  const [greeting, setGreeting] = useState('Welcome back!');
+
+  useEffect(() => {
+    const hour = new Date().getHours();
+    const name = user?.displayName?.split(' ')[0] || '';
+    let newGreeting = 'Welcome back';
+    if (hour < 12) {
+      newGreeting = 'Good Morning';
+    } else if (hour < 18) {
+      newGreeting = 'Good Afternoon';
+    } else {
+      newGreeting = 'Good Evening';
+    }
+    setGreeting(`${newGreeting}${name ? ', ' + name : ''}!`);
+  }, [user]);
+
 
   return (
     <div className="flex flex-col min-h-screen bg-background text-foreground">
       <header className="p-4 flex justify-between items-center">
         <div>
-          <h1 className="text-2xl font-bold">Dashboard</h1>
-          <p className="text-muted-foreground">Welcome back!</p>
+          <h1 className="text-2xl font-bold">{greeting}</h1>
+          <p className="text-muted-foreground">Let's get learning!</p>
         </div>
         <div className="flex items-center gap-2">
+            <Button variant="ghost" size="icon" onClick={() => setTheme('light')}>
+                <Sun className="h-5 w-5" />
+            </Button>
+            <Button variant="ghost" size="icon" onClick={() => setTheme('dark')}>
+                <Moon className="h-5 w-5" />
+            </Button>
           <Button variant="ghost" size="icon" className="rounded-full relative">
             <Bell className="h-5 w-5" />
             <div className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full border-2 border-background"></div>
