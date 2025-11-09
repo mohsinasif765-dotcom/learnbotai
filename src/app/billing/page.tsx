@@ -30,21 +30,21 @@ const plans = [
         icon: Sparkles
     },
     {
-        name: 'Starter',
-        price: '$9.99',
-        credits: 1000,
-        description: 'Ideal for occasional use.',
-        features: ['1,000 credits', 'Standard access', 'Email support'],
-        popular: true,
-        icon: Zap
-    },
-    {
         name: 'Student',
         price: '$19.99',
         credits: 2500,
         description: 'For students and frequent learners.',
         features: ['2,500 credits', 'Priority access', 'Priority support'],
+        popular: true,
         icon: Gem
+    },
+    {
+        name: 'Hobbyist',
+        price: '$9.99',
+        credits: 1000,
+        description: 'Ideal for occasional use.',
+        features: ['1,000 credits', 'Standard access', 'Email support'],
+        icon: Zap
     },
     {
         name: 'Pro',
