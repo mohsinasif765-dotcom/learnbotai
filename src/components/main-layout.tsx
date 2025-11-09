@@ -2,8 +2,8 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { Bot, BrainCircuit, FilePlus, Home, LayoutGrid, Trophy } from 'lucide-react';
+import { usePathname, useRouter } from 'next/navigation';
+import { Bot, BrainCircuit, FilePlus, Home, LayoutGrid, LogIn, Trophy } from 'lucide-react';
 import {
   SidebarProvider,
   Sidebar,
@@ -19,19 +19,28 @@ import {
 import { Button } from '@/components/ui/button';
 import { Icons } from '@/components/icons';
 import { cn } from '@/lib/utils';
-
+import { useUser } from '@/firebase';
+import { UserMenu } from './user-menu';
 
 const navItems = [
-  { href: '/', label: 'Home', icon: Home },
-  { href: '/quizzes', label: 'My Quizzes', icon: LayoutGrid },
-  { href: '/create-quiz', label: 'Create Quiz', icon: FilePlus },
-  { href: '/ai-generator', label: 'AI Generator', icon: Bot },
-  { href: '/performance', label: 'Performance', icon: Trophy },
+  { href: '/', label: 'Home', icon: Home, protected: false },
+  { href: '/quizzes', label: 'My Quizzes', icon: LayoutGrid, protected: true },
+  { href: '/create-quiz', label: 'Create Quiz', icon: FilePlus, protected: true },
+  { href: '/ai-generator', label: 'AI Generator', icon: Bot, protected: true },
+  { href: '/performance', label: 'Performance', icon: Trophy, protected: true },
 ];
 
 function AppSidebar() {
   const pathname = usePathname();
   const { isMobile } = useSidebar();
+  const { user, isUserLoading } = useUser();
+
+  const filteredNavItems = navItems.filter(item => {
+    if (item.protected) {
+      return !isUserLoading && user;
+    }
+    return true;
+  });
 
   return (
     <Sidebar
@@ -52,7 +61,7 @@ function AppSidebar() {
       </SidebarHeader>
       <SidebarContent>
         <SidebarMenu>
-          {navItems.map((item) => (
+          {filteredNavItems.map((item) => (
             <SidebarMenuItem key={item.href}>
               <SidebarMenuButton
                 asChild
@@ -66,6 +75,20 @@ function AppSidebar() {
               </SidebarMenuButton>
             </SidebarMenuItem>
           ))}
+           {!user && !isUserLoading && (
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                asChild
+                isActive={pathname === '/login'}
+                tooltip="Login"
+              >
+                <Link href="/login">
+                  <LogIn />
+                  <span>Login</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          )}
         </SidebarMenu>
       </SidebarContent>
     </Sidebar>
@@ -85,12 +108,35 @@ function PageHeader() {
           </Link>
         </div>
       )}
-      {/* Add User menu or other header items here */}
+      <div className="flex items-center gap-4 ml-auto">
+        <UserMenu />
+      </div>
     </header>
   );
 }
 
+const AUTH_PAGES = ['/login', '/signup']
+
 export function MainLayout({ children }: { children: React.ReactNode }) {
+  const { user, isUserLoading } = useUser()
+  const pathname = usePathname()
+  const router = useRouter()
+
+  React.useEffect(() => {
+    if (isUserLoading) return; // Wait until user is loaded
+
+    const isAuthPage = AUTH_PAGES.includes(pathname);
+
+    if (user && isAuthPage) {
+      router.replace('/'); // Redirect logged-in users from auth pages
+    }
+
+    if (!user && !isAuthPage && navItems.find(item => item.href === pathname)?.protected) {
+      router.replace('/login'); // Redirect non-logged-in users from protected pages
+    }
+  }, [user, isUserLoading, pathname, router]);
+
+
   // We read the cookie and set the default open state for the sidebar.
   // This is a client component, so we can use document.cookie.
   const [defaultOpen, setDefaultOpen] = React.useState(true);
@@ -102,6 +148,19 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
       setDefaultOpen(cookie.split('=')[1] === 'true');
     }
   }, []);
+
+  const isAuthPage = AUTH_PAGES.includes(pathname);
+  if (isAuthPage) {
+    return <>{children}</>;
+  }
+
+  if (isUserLoading) {
+      return (
+          <div className="flex h-screen items-center justify-center">
+              <BrainCircuit className="h-12 w-12 animate-pulse text-primary" />
+          </div>
+      )
+  }
 
   return (
     <SidebarProvider defaultOpen={defaultOpen}>
